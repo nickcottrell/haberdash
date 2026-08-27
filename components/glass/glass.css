@@ -1,0 +1,37 @@
+/* Glass — translucent surface material.
+   Tokens live in lib/tokens.css (section 11). One knob: --glass-level. */
+
+.glass {
+  background: var(--glass-surface);
+  -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* Glass tuned for dark / vivid backdrops */
+.glass-on-dark {
+  background: var(--glass-surface-dark);
+  border-color: hsla(var(--d1_h), 20%, 100%, 0.14);
+  color: var(--color-white);
+}
+
+/* Named tiers — local re-parameterization of the one knob.
+   Setting --glass-level re-derives the whole material for this element. */
+.glass-subtle { --glass-level: 25; }
+.glass-medium { --glass-level: 55; }  /* == default */
+.glass-heavy  { --glass-level: 85; }
+
+/* Fallback: no backdrop-filter support → solid, legible surface.
+   Glass is an enhancement, never load-bearing. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass         { background: var(--surface); }
+  .glass-on-dark { background: hsl(var(--d1_h), 18%, 12%); }
+}
+
+/* Respect users who opt out of transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .glass         { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-on-dark { background: hsl(var(--d1_h), 18%, 12%); }
+}

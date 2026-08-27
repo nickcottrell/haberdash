@@ -147,4 +147,35 @@
   --hover-lift: -1px;
   --hover-lift-lg: -2px;
   --focus-ring-shadow: 0 0 0 3px hsla(var(--d1_h), 70%, 50%, 0.25);
+
+  /* ==================================== */
+  /* 11. TRANSLUCENCY / GLASS */
+  /* ==================================== */
+  /* Translucency is a MATERIAL, not an ad-hoc effect. One knob
+     (--glass-level, 0..100); blur, fill opacity, tint, vibrancy and
+     the hairline all DERIVE from it + existing dials. Set globally
+     here, or override per-element via style="--glass-level: N" and
+     the whole material re-derives locally. Legibility is floored. */
+  --glass-level: 55;
+  --glass-t: calc(var(--glass-level) / 100);
+
+  /* blur radius — floored at 2px, capped ~24px so it never turns to soup */
+  --glass-blur: calc(2px + var(--glass-t) * 22px);
+
+  /* fill opacity — the legibility floor: never below 0.30 */
+  --glass-fill-opacity: calc(0.85 - var(--glass-t) * 0.55);
+
+  /* surface tints — borrow --d1_h so glass belongs to the palette */
+  --glass-surface: hsla(var(--d1_h), 15%, 100%, var(--glass-fill-opacity));
+  --glass-surface-dark: hsla(var(--d1_h), 18%, 8%, var(--glass-fill-opacity));
+
+  /* vibrancy — the saturation pop behind glass, scales with the knob */
+  --glass-saturate: calc(1 + var(--glass-t) * 0.8);
+
+  /* hairline — crispness rides --edge-sharpness (from --d2_l) */
+  --glass-border: hsla(var(--d1_h), 20%, 100%,
+                       calc(0.22 + (var(--edge-sharpness) / 100) * 0.33));
+
+  /* composite filter — components declare intent once */
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }

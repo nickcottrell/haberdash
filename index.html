@@ -212,6 +212,48 @@
 
     </section>
 
+    <!-- Glass Section -->
+    <section>
+      <h2>Glass</h2>
+<!-- Glass needs a busy backdrop to read; the wrapper supplies one for preview. -->
+<div style="padding: 2rem; border-radius: var(--radius-lg);
+            background:
+              radial-gradient(circle at 18% 22%, #ff6b6b, transparent 42%),
+              radial-gradient(circle at 82% 18%, #4ecdc4, transparent 46%),
+              radial-gradient(circle at 50% 88%, #ffe66d, transparent 42%),
+              repeating-linear-gradient(45deg, #1a1a2e 0 26px, #16213e 26px 52px);">
+
+  <!-- Uniform material: one knob, three tiers -->
+  <div class="grid grid--3" style="margin-bottom: 1.5rem;">
+    <div class="glass glass-subtle glass-on-dark" style="padding: 1.25rem; text-align: center;">
+      <strong style="display:block; font-size:1.4rem;">25</strong>subtle
+    </div>
+    <div class="glass glass-medium glass-on-dark" style="padding: 1.25rem; text-align: center;">
+      <strong style="display:block; font-size:1.4rem;">55</strong>medium
+    </div>
+    <div class="glass glass-heavy glass-on-dark" style="padding: 1.25rem; text-align: center;">
+      <strong style="display:block; font-size:1.4rem;">85</strong>heavy
+    </div>
+  </div>
+
+  <!-- Arbitrary knob via inline override -->
+  <div class="glass glass-on-dark" style="--glass-level: 40; padding: 1.5rem; text-align: center;">
+    any value 0–100 · style="--glass-level: 40" · blur, tint, vibrancy, border all follow
+  </div>
+
+  <!-- Progressive lens (enhanced tier): needs blur-stack.js loaded on the page -->
+  <div style="position: relative; overflow: hidden; height: 200px; margin-top: 1.5rem;
+              border-radius: var(--radius-lg); display: flex; align-items: flex-end;">
+    <blur-stack direction="to top" layers="6"></blur-stack>
+    <div style="position: relative; z-index: 2; padding: 1.25rem; color: #fff;
+                font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.5);">
+      progressive lens — &lt;blur-stack&gt; · sharp top → heavy base · max blur = --glass-blur
+    </div>
+  </div>
+</div>
+
+    </section>
+
     <!-- List-Card Section -->
     <section>
       <h2>List Cards</h2>

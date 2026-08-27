@@ -1,0 +1,5 @@
+{
+  "name": "Glass",
+  "description": "Translucent surface material — one knob (--glass-level) derives blur, tint, vibrancy, border; legibility floored, degrades to solid",
+  "category": "Layout"
+}
