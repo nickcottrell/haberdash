@@ -83,7 +83,7 @@ haberdash.css (ONE FILE)
 
 ## Components
 
-13 production-ready components:
+14 production-ready components:
 
 | Component | Description | Category |
 |-----------|-------------|----------|
@@ -92,6 +92,7 @@ haberdash.css (ONE FILE)
 | **Button** | Buttons with variants and sizes | Actions |
 | **Card** | Content containers with actions | Display |
 | **Form** | Inputs, selects, checkboxes, radios | Forms |
+| **Glass** | Translucent surface material, one knob | Layout |
 | **List Card** | Lists with titles and status | Display |
 | **Progress** | Progress bars and spinners | Feedback |
 | **Result Card** | Metrics and analysis display | Display |
@@ -102,6 +103,34 @@ haberdash.css (ONE FILE)
 | **Upload** | File upload with drag-drop | Forms |
 
 View live examples at **http://localhost:8080/preview/**
+
+### Glass — translucency material
+
+Translucency is handled as a *governed material*, not scattered `backdrop-filter`
+calls. One knob — `--glass-level` (0–100) — derives blur, fill opacity, surface
+tint, vibrancy, and the hairline border from the existing theme dials. Legibility
+is floored (fill never drops below readable), blur is capped, and it degrades to a
+solid surface where `backdrop-filter` is unsupported or transparency is reduced.
+
+```html
+<div class="glass glass-on-dark">default (55)</div>
+<div class="glass glass-subtle">25</div>
+<div class="glass glass-heavy">85</div>
+<div class="glass" style="--glass-level: 40">any value</div>
+```
+
+**Progressive lens (`<blur-stack>`)** — the one optional enhancement that uses JS.
+The core `.glass` material is pure CSS; `blur-stack.js` adds a graduated "lens"
+blur that ramps across an axis, reading `--glass-blur` so it stays coherent with
+the material. Load it only where you want the ramp:
+
+```html
+<script src="blur-stack.js"></script>
+<div style="position:relative; overflow:hidden;">
+  <blur-stack direction="to top"></blur-stack>
+  <div style="position:relative; z-index:2;">content</div>
+</div>
+```
 
 ## Adding Components
 
