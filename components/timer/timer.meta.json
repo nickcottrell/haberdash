@@ -1,0 +1,8 @@
+{
+  "name": "Timer",
+  "description": "A kitchen timer. Counts down to a fires_at timestamp, fires once, then stops. No network, no account -- pure, portable, token-themed. A tool, not a buddy.",
+  "category": "Utilities",
+  "states": ["running", "done"],
+  "consumes": "a timer Op token { fires_at, duration_s, label }",
+  "interop": "pure CSS + semantic markup + one progressive-enhancement script; themed via design tokens with standalone fallbacks -- drops into any CSS token system / CI-CD"
+}

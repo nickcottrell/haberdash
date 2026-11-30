@@ -1,0 +1,32 @@
+<div class="demo-section">
+  <h3>Kitchen Timer</h3>
+  <div class="flex gap-lg flex--wrap">
+
+    <div class="timer" data-duration="600" data-label="pasta"
+         role="timer" aria-live="polite" aria-label="pasta timer">
+      <span class="timer__label">pasta</span>
+      <time class="timer__clock">10:00</time>
+      <span class="timer__state">running</span>
+    </div>
+
+    <div class="timer" data-state="done"
+         role="timer" aria-live="polite" aria-label="bread timer, done">
+      <span class="timer__label">bread</span>
+      <time class="timer__clock">0:00</time>
+      <span class="timer__state">done</span>
+    </div>
+
+    <div class="timer"
+         role="timer" aria-live="polite" aria-label="plain timer">
+      <time class="timer__clock">5:00</time>
+      <span class="timer__state">running</span>
+    </div>
+
+  </div>
+  <p class="demo-note">
+    Set <code>data-fires-at</code> to an ISO timestamp &mdash; the <code>fires_at</code> from a
+    <code>timer</code> Op token &mdash; and <code>timer.js</code> counts it down, fires once, and
+    stops. No network, no account. Re-skin it with your own design tokens; it only touches text and
+    one <code>data-state</code>.
+  </p>
+</div>
