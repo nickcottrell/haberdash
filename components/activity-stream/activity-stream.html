@@ -1,0 +1,77 @@
+<p class="mb-md text-secondary">A right-rail ribbon of decaying activity. The app spawns cards at the top; each slides in and dims to a resting opacity, then brightens on hover. Bursts of one track collapse into an expandable pile. In production <code>.activity-stream</code> is <code>position: fixed</code> to the right edge — the wrapper below pins it in-flow so the cards are visible on this page.</p>
+
+<!-- Preview-only scaffold: unpins the fixed rail and drops the foot-mask so
+     the ribbon renders in the document flow. Not part of the component. -->
+<style>
+  .activity-stream-demo .activity-stream {
+    position: static;
+    width: 220px;
+    height: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+</style>
+
+<div class="activity-stream-demo">
+<div class="activity-stream">
+
+  <!-- One event per card. data-type picks the dot colour from the state palette. -->
+  <div class="cue-card" data-type="yes_no_response">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Approved deploy</span>
+    <span class="cue-card__age">2s</span>
+  </div>
+
+  <div class="cue-card" data-type="cue_dispatch">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Dispatched build job</span>
+    <span class="cue-card__age">14s</span>
+  </div>
+
+  <div class="cue-card" data-type="text_input">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Typed a note to self that runs long and truncates</span>
+    <span class="cue-card__age">31s</span>
+  </div>
+
+  <!-- A grouped burst of one track. Click the header to toggle --expanded. -->
+  <div class="cue-pile cue-pile--expanded" data-track="markets">
+    <div class="cue-pile__header">
+      <span class="cue-pile__name">markets</span>
+      <span class="cue-pile__count">4</span>
+    </div>
+    <div class="cue-pile__viewport">
+      <div class="cue-card" data-type="model_signal">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">AAPL tick</span>
+        <span class="cue-card__age">1m</span>
+      </div>
+    </div>
+    <div class="cue-pile__members">
+      <div class="cue-card" data-type="model_signal">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">AAPL tick</span>
+        <span class="cue-card__age">1m</span>
+      </div>
+      <div class="cue-card" data-type="model_signal">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">MSFT tick</span>
+        <span class="cue-card__age">1m</span>
+      </div>
+      <div class="cue-card" data-type="timing">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">latency 42ms</span>
+        <span class="cue-card__age">2m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- A card the app has marked for removal: fades and slides out, then drops. -->
+  <div class="cue-card cue-card--fading" data-type="chip_status">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Chip resync (leaving)</span>
+    <span class="cue-card__age">3m</span>
+  </div>
+
+</div>
+</div>

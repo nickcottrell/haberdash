@@ -1,0 +1,169 @@
+/*
+ * Menu / Popover
+ * A floating action menu anchored to a trigger — the "Do cue-sheet": tap a
+ * launcher, a panel lifts over the surface with a header and a list of actions.
+ *
+ * It does not reinvent the list. A menu IS a floating list-card: it layers on
+ * the .list-card vocabulary (list-card.css) and adds only what a popover needs
+ * that a static list does not — the lift off the surface (shadow + radius),
+ * a header row with a close affordance, and an item shaped for an icon + a
+ * title/subtitle pair. Where list-card already says it, we reuse it; the app
+ * writes .list-card.menu on the panel and .list-card__list / .list-card__item
+ * inside, so migrating a bare list-card into a popover is a class add, not a
+ * rewrite.
+ *
+ * Structure:
+ *   .menu                         — block; the floating panel (compose w/ .list-card)
+ *     .menu__header               — title row + close
+ *       .menu__title              — the prompt ("What would you like to do?")
+ *       .menu__close              — dismiss button (app wires the handler)
+ *     .menu__list                 — scroll region (compose w/ .list-card__list)
+ *       .menu__item               — one action row (compose w/ .list-card__item)
+ *         .menu__icon             — leading glyph slot
+ *         .menu__item-title       — primary label
+ *         .menu__item-subtitle    — secondary line
+ *
+ * Behaviour (anchoring to a trigger, show/hide, spawning items, running the
+ * action on click) belongs to the app. It positions the block, toggles
+ * visibility, and fills the list. This sheet owns structure, presentation,
+ * and the open/close motion vocabulary only.
+ */
+
+.menu {
+  /* The lift: a bordered, rounded panel that floats clear of the surface.
+     Position (fixed/absolute, anchor coords, z-index) is the app's job —
+     a menu reads as a popover wherever it is placed. */
+  display: flex;
+  flex-direction: column;
+  background: var(--surface, #f5f5f5);
+  border: var(--border-width-sm, 1px) solid var(--border, #d4d4d4);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.4));
+  overflow: hidden;
+  min-width: var(--menu-min-width, 18rem);
+  max-height: var(--menu-max-height, 24rem);
+  transform-origin: top center;
+  /* An explicit duration, not --transition-base: that token carries its own
+     cubic-bezier, and two timing functions in one animation shorthand is
+     invalid (the whole rule would drop). The transition-* tokens are for the
+     transition property, where a trailing timing function is legal. */
+  animation: menu-open 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---- Header: the prompt and the way out. ---- */
+.menu__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md, 1rem);
+  padding: var(--space-lg, 1rem);
+  border-bottom: var(--border-width-sm, 1px) solid var(--border-light, #e5e5e5);
+}
+
+.menu__title {
+  font-size: var(--font-size-lg, 1.125rem);
+  font-weight: var(--font-weight-bold, 700);
+  margin: 0;
+}
+
+.menu__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-xl, 2rem);
+  height: var(--space-xl, 2rem);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--text-secondary, #666);
+  font-size: var(--font-size-xl, 1.25rem);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast, 150ms),
+              color var(--transition-fast, 150ms);
+}
+
+.menu__close:hover {
+  background: var(--border-light, #e5e5e5);
+  color: var(--text, #111);
+}
+
+/* ---- List: the scroll region. The header stays put while actions scroll. ---- */
+.menu__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+/* ---- Item: one action. A row with a leading icon slot and a label stack. ---- */
+.menu__item {
+  display: flex;
+  align-items: center;
+  /* Reset: .list-card__item sets justify-content: space-between, which would
+     push the icon and the label stack to opposite edges. A menu row is a
+     gap-joined icon + label, left-aligned. */
+  justify-content: flex-start;
+  gap: var(--space-md, 1rem);
+  padding: var(--space-md, 1rem) var(--space-lg, 1rem);
+  border-bottom: var(--border-width-sm, 1px) solid var(--border-light, #e5e5e5);
+  cursor: pointer;
+  transition: background-color var(--transition-fast, 150ms);
+}
+
+.menu__item:last-child {
+  border-bottom: none;
+}
+
+/* The hover wash — reads as "this row is live", themed off the surface. */
+.menu__item:hover {
+  background: var(--border-light, #e5e5e5);
+}
+
+.menu__item:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--primary, #3b82f6);
+  outline-offset: calc(-1 * var(--border-width-md, 2px));
+}
+
+/* Icon slot — a fixed-width leading column so titles align regardless of glyph. */
+.menu__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-lg, 1.5rem);
+  font-size: var(--font-size-lg, 1.125rem);
+  line-height: 1;
+}
+
+/* The label stack takes the remaining width and clips long lines. */
+.menu__item-title {
+  display: block;
+  font-weight: var(--font-weight-medium, 500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu__item-subtitle {
+  display: block;
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #666);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Open motion: the panel lifts and fades in from its anchor. ---- */
+@keyframes menu-open {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--space-xs, 0.5rem))) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Accessibility: no entrance animation. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
+}

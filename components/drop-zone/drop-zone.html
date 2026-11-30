@@ -1,0 +1,17 @@
+<div class="flex flex--col gap-lg">
+
+  <p class="text-secondary">
+    The app toggles <code>.drop-zone--active</code> on a real dragenter. Shown
+    active here so the curtain, dashed frame, and centred prompt are visible.
+  </p>
+
+  <!-- The full-viewport curtain. In production this is a sibling of the page
+       content with position: fixed; inset: 0; --active is the only thing the
+       drag handlers add/remove. Shown here with position/inset neutralized so
+       the bounded preview sits in flow instead of covering the showcase page. -->
+  <div class="drop-zone drop-zone--active" role="region" aria-label="Drop files to upload"
+       style="position: static; inset: auto; min-height: 160px;">
+    <span class="drop-zone__label">Drop to view</span>
+  </div>
+
+</div>

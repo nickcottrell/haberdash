@@ -1,0 +1,176 @@
+/*
+ * Token Chip
+ * A pinned-token thumbnail card. One chip shows a single thermal token the
+ * user has pinned to the edge of the screen — its type (a coloured dot), a
+ * label, the current value, and a live decay countdown. It is the glance
+ * surface for "what's still warm."
+ *
+ * Colour is driven entirely by one variable, --token-chip-color, which the
+ * block's data-type resolves from the state / semantic palette (tokens.css
+ * §8b / §8). Re-theming is free: Spectra re-points --state-* / --success /
+ * --info and the whole stack of chips follows.
+ *
+ * Structure:
+ *   .token-chip[data-type]          — block; data-type picks the dot colour
+ *     .token-chip__dot              — the type-coloured status dot
+ *     .token-chip__info             — the clipping column (label/value/ttl)
+ *       .token-chip__label          — bold title, ellipsis overflow
+ *       .token-chip__value          — current value, ellipsis overflow
+ *       .token-chip__ttl            — decay countdown (click target: renew)
+ *     .token-chip__view             — optional "view" action (gallery etc.)
+ *
+ * data-type accepts both the short enum (yes_no, scalar, text, approval,
+ * dispatch, gallery, receipt) and the legacy long form the app emits
+ * (yes_no_response, scalar_param, …) so migration is a class swap.
+ *
+ * Behaviour (spawning chips, ticking the countdown, renew-on-click, toggling
+ * the view button) belongs to the app. This sheet owns structure, colour,
+ * and the entrance/lift motion only.
+ */
+
+.token-chip {
+  /* Default + colour resolution. data-type overrides this one variable;
+     every coloured part downstream reads it. */
+  --token-chip-color: var(--state-idle, #6b7280);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm, 0.5rem);
+  width: var(--token-chip-width, 180px);
+  padding: var(--space-sm, 0.5rem) var(--space-md, 0.75rem);
+
+  background: var(--surface, rgba(26, 26, 26, 0.92));
+  /* Frosted backdrop so chips float over content without hiding it. */
+  backdrop-filter: blur(var(--token-chip-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--token-chip-blur, 16px));
+  border: var(--border-width-sm, 1px) solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-sm, 4px);
+  box-shadow: var(--shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4));
+
+  opacity: 0.95;
+  cursor: pointer;
+  transition: opacity var(--transition-fast, 160ms),
+              border-color var(--transition-fast, 160ms),
+              box-shadow var(--transition-base, 300ms),
+              transform var(--transition-base, 300ms);
+  animation: token-chip-in var(--transition-base, 300ms) ease-out;
+}
+
+/* Hover lift: fully opaque, brighter edge, raised a hair. */
+.token-chip:hover {
+  opacity: 1;
+  border-color: var(--border-light, rgba(255, 255, 255, 0.2));
+  box-shadow: var(--shadow-lg, 0 6px 20px rgba(0, 0, 0, 0.5));
+  transform: translateY(calc(var(--space-2xs, 0.125rem) * -0.5));
+}
+
+/* ---- The type dot. One variable, set by data-type below. ---- */
+.token-chip__dot {
+  width: var(--token-chip-dot-size, 8px);
+  height: var(--token-chip-dot-size, 8px);
+  flex-shrink: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--token-chip-color);
+  box-shadow: 0 0 calc(var(--token-chip-dot-size, 8px) * 0.6)
+              color-mix(in srgb, var(--token-chip-color) 55%, transparent);
+}
+
+/* ---- Type → colour. data-type on the block sets one variable. ----
+   Short enum and legacy long form resolve to the same palette slot. */
+.token-chip[data-type="yes_no"],
+.token-chip[data-type="yes_no_response"]   { --token-chip-color: var(--state-speaking, #10b981); }
+
+.token-chip[data-type="scalar"],
+.token-chip[data-type="scalar_param"]      { --token-chip-color: var(--state-transcribing, #f59e0b); }
+
+.token-chip[data-type="text"],
+.token-chip[data-type="text_input"]        { --token-chip-color: var(--state-thinking, #3b82f6); }
+
+.token-chip[data-type="approval"],
+.token-chip[data-type="approval_response"] { --token-chip-color: var(--state-recording, #ef4444); }
+
+.token-chip[data-type="dispatch"],
+.token-chip[data-type="cue_dispatch"]      { --token-chip-color: var(--info, #38bdf8); }
+
+/* Gallery has no dedicated state slot; it borrows --primary so it still
+   re-themes with Spectra (the palette has no violet to point at). */
+.token-chip[data-type="gallery"]           { --token-chip-color: var(--primary, #a855f7); }
+
+.token-chip[data-type="receipt"],
+.token-chip[data-type="cuesheet_receipt"]  { --token-chip-color: var(--success, #10b981); }
+
+/* ---- The clipping column. Everything inside truncates, never wraps. ---- */
+.token-chip__info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.token-chip__label {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--text, #fff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.token-chip__value {
+  margin: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The decay readout. Its own click target (the app renews the token). */
+.token-chip__ttl {
+  margin: var(--space-2xs, 0.125rem) 0 0 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity var(--transition-fast, 160ms),
+              color var(--transition-fast, 160ms);
+}
+
+.token-chip__ttl:hover {
+  opacity: 1;
+  color: var(--text, #fff);
+}
+
+/* Optional action (e.g. gallery "view in chat"). Tinted to the type colour,
+   so it carries the same semantic as the dot. App toggles [hidden]. */
+.token-chip__view {
+  margin: var(--space-2xs, 0.125rem) 0 0 0;
+  padding: var(--space-2xs, 0.125rem) var(--space-xs, 0.25rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: 1;
+  color: var(--token-chip-color);
+  background: none;
+  border: var(--border-width-sm, 1px) solid
+           color-mix(in srgb, var(--token-chip-color) 30%, transparent);
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  transition: background var(--transition-fast, 160ms),
+              color var(--transition-fast, 160ms);
+}
+
+.token-chip__view:hover {
+  background: color-mix(in srgb, var(--token-chip-color) 15%, transparent);
+  color: color-mix(in srgb, var(--token-chip-color) 70%, white);
+}
+
+/* ---- Entrance: a chip slides up into the pinned column on spawn. ---- */
+@keyframes token-chip-in {
+  from { opacity: 0; transform: translateY(var(--space-sm, 0.5rem)); }
+  to   { opacity: 0.95; transform: translateY(0); }
+}
+
+/* ---- Accessibility: no entrance slide, no lift. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .token-chip { animation: none; }
+  .token-chip:hover { transform: none; }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Structured Question",
+  "description": "The frame for a bounded agent question — yes/no choices, a scalar slider, free text, or a weightier approval gate with a left-accent panel and fade-masked diff preview; composes the button, slider, and form primitives and adds only the wrapper, choices row, chosen-indicator, and gate",
+  "category": "Forms"
+}

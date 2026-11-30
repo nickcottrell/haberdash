@@ -1,0 +1,5 @@
+{
+  "name": "Pill Toggle",
+  "description": "A badge-shaped on/off toggle for modes (Expressive, Live). A real <button> with aria-pressed and data-on — off reads as a quiet outline, on fills with the accent and a soft glow. Includes a success-tinted --live variant and an optional status dot.",
+  "category": "Forms"
+}

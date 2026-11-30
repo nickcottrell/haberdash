@@ -1,0 +1,5 @@
+{
+  "name": "Menu / Popover",
+  "description": "A floating action menu anchored to a trigger, composed on top of list-card",
+  "category": "Navigation"
+}

@@ -1,0 +1,190 @@
+/*
+ * Structured Question
+ * The frame around a bounded ask: an agent poses one question with a fixed set
+ * of answers and waits. It is the shell, not the controls — the controls are
+ * borrowed. A yes/no question composes .btn in the choices row; a scalar one
+ * drops a .slider inside; a free-text one drops a .form__textarea. This sheet
+ * owns only what those pieces cannot: the wrapper's spacing, the large-target
+ * choices row, the chosen-indicator that replaces the controls once answered,
+ * and the approval gate — a weightier variant for "may I do this?".
+ *
+ * The four input primitives (yes/no, scalar→slider, text, doc→approval) all
+ * live under one block so an app can swap between them by swapping a child,
+ * never a wrapper.
+ *
+ * Structure:
+ *   .structured-question                   — block; width + top spacing
+ *     .structured-question__choices        — the answer row (button-group)
+ *     .structured-question__indicator      — the chosen answer, shown after
+ *       .structured-question__indicator--text — left-aligned, for a text reply
+ *         .structured-question__submitted  — the echoed reply, clamped to 2 lines
+ *   .structured-question.approval-gate     — the approval variant (see below)
+ *
+ * Approval gate (the "may I run this?" variant):
+ *   .approval-gate                         — left-accent + tinted panel
+ *     .approval-gate__title                — the proposed action
+ *     .approval-gate__target               — what it acts on (path, name)
+ *     .approval-gate__preview              — the diff/body, fade-masked if long
+ *       .approval-gate__preview-text       — monospace payload
+ *
+ * Hooks the app drives: toggling .structured-question__indicator in once an
+ * answer lands; disabling controls via :disabled or --disabled; mapping intent
+ * ("yes" = primary, "reject" = error) to .btn modifiers in its own markup.
+ * Behaviour (spawning the node, reading the answer, confirming) is the app's
+ * job. This sheet owns structure, presentation, and the reveal motion only.
+ */
+
+.structured-question {
+  width: 100%;
+  margin-top: var(--space-md, 0.75rem);
+}
+
+/* First question in a card body needs no top gap — the body already pads. */
+.card__body > .structured-question:first-child {
+  margin-top: 0;
+}
+
+/* ---- Choices row ----
+   The answer buttons. Large targets, generous gap — this is a decision point,
+   not a toolbar. .btn (+ its own modifiers) supplies the button surface; this
+   row only lays them out. flex-wrap keeps three-plus options honest on narrow
+   widths instead of overflowing. */
+.structured-question__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm, 0.5rem);
+  margin-top: var(--space-md, 0.75rem);
+}
+
+/* Each choice earns a comfortable minimum so yes/no reads as a pair of
+   deliberate targets, not two cramped links. */
+.structured-question__choices .btn {
+  flex: 1 1 auto;
+  min-width: var(--structured-question-choice-min, 7rem);
+}
+
+/* Spent controls dim and go inert once the question is answered. Works via the
+   native attribute or the app-toggled class, like the other form primitives. */
+.structured-question :disabled,
+.structured-question .btn--disabled,
+.structured-question__choices .btn.disabled {
+  opacity: var(--opacity-disabled, 0.4);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ---- Chosen indicator ----
+   After an answer lands the app reveals this in place of the live controls:
+   a quiet, right-aligned echo of what was chosen. */
+.structured-question__indicator {
+  margin-top: var(--space-sm, 0.5rem);
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #888);
+  text-align: right;
+  animation: structured-question-reveal var(--transition-base, 300ms) ease;
+}
+
+/* A text reply reads left-to-right as prose, not as a right-aligned tag. */
+.structured-question__indicator--text {
+  display: block;
+  text-align: left;
+  line-height: var(--line-height-tight, 1.4);
+}
+
+/* Clamp a long submitted answer to two lines — the indicator is an echo, not
+   the record. The full text lives wherever the app persisted it. */
+.structured-question__indicator--text .structured-question__submitted {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-wrap: break-word;
+}
+
+/* ============================================================
+   APPROVAL GATE — the heaviest variant.
+   "May I do this?" carries more consequence than "yes or no?", so it gets a
+   visible frame: a left accent bar and a tinted panel that lift it out of the
+   conversation. The accent colour is the semantic primary by default; an app
+   can re-point it to --warning for a destructive gate without touching markup.
+   ============================================================ */
+.approval-gate {
+  --approval-gate-accent: var(--primary, #3b82f6);
+
+  padding: var(--space-md, 0.75rem);
+  background: var(--surface-secondary,
+              color-mix(in srgb, var(--approval-gate-accent) 6%, transparent));
+  border-left: var(--border-width-lg, 3px) solid var(--approval-gate-accent);
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* A destructive action (delete, overwrite, force-push) earns the warning hue —
+   same frame, different weight. */
+.approval-gate--danger {
+  --approval-gate-accent: var(--warning, #f59e0b);
+}
+
+.approval-gate__title {
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--text-heading, #000);
+}
+
+/* What the action acts on — a path, a name, a count. Quiet, under the title. */
+.approval-gate__target {
+  margin: var(--space-2xs, 0.25rem) 0 0 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #888);
+}
+
+/* ---- Preview ----
+   The payload the agent wants to commit: a diff, a file body, a command.
+   Capped in height; a long payload fades out at the bottom rather than hard-
+   cropping, so the reader knows there is more below the fold. */
+.approval-gate__preview {
+  position: relative;
+  margin-top: var(--space-md, 0.75rem);
+  padding: var(--space-md, 0.75rem);
+  max-height: var(--approval-gate-preview-max, 7.5rem);
+  overflow: hidden;
+  background: var(--surface-secondary,
+              color-mix(in srgb, var(--approval-gate-accent) 6%, transparent));
+  border-radius: var(--radius-sm, 4px);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+/* The fade-mask. Pinned to the bottom edge, it dissolves the last lines into
+   the panel colour — the "there is more" signal. Non-interactive. */
+.approval-gate__preview::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--space-xl, 2rem);
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent,
+              var(--surface-secondary,
+              color-mix(in srgb, var(--approval-gate-accent) 6%, transparent)));
+}
+
+.approval-gate__preview-text {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-tight, 1.4);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* ---- Reveal keyframe ---- */
+@keyframes structured-question-reveal {
+  from { opacity: 0; transform: translateY(var(--space-2xs, 0.25rem)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Accessibility: the reveal is non-essential flourish. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .structured-question__indicator { animation: none; }
+}

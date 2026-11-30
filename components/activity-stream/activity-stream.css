@@ -1,0 +1,196 @@
+/*
+ * Activity Stream + Cue Card
+ * A narrow right-rail ribbon of decaying activity. Each event the app fires
+ * slides in at the top as a cue card — a coloured dot, a label, an age — and
+ * dims to a resting opacity so the rail reads as peripheral until you look.
+ * Hover brings the whole rail (or a single card) to full presence. Bursty
+ * events of the same track collapse into a cue pile: a header with a live
+ * count that expands to reveal its members.
+ *
+ * The dot colour is driven by the --state-* token palette (tokens.css §8b),
+ * the same palette state-dot reads, so an activity type re-themes with
+ * Spectra and never hardcodes a pipeline colour.
+ *
+ * Structure:
+ *   .activity-stream              — block; the fixed right-rail, mask-faded
+ *     .cue-card[data-type]        — one event; data-type picks the dot colour
+ *       .cue-card__dot            — the type swatch
+ *       .cue-card__label          — the truncating description
+ *       .cue-card__age            — relative age, right-aligned
+ *     .cue-pile[data-track]       — a grouped burst of one track
+ *       .cue-pile__header         — click target (count + name)
+ *         .cue-pile__name
+ *         .cue-pile__count
+ *       .cue-pile__viewport       — the featured card when collapsed
+ *       .cue-pile__members        — the full list when .cue-pile--expanded
+ *
+ * Modifiers:
+ *   .cue-card--fading             — app sets this one beat before removal; the
+ *                                   card fades + slides out, then the app drops it
+ *   .cue-pile--expanded           — members shown, viewport hidden
+ *
+ * Behaviour (spawning cards, inserting at top, toggling --expanded, setting
+ * --fading before removal, rotating the featured card) belongs to the app.
+ * This sheet owns structure, colour, and the slide/fade motion vocabulary.
+ */
+
+.activity-stream {
+  position: fixed;
+  right: var(--space-lg, 1rem);
+  top: 0;
+  bottom: 0;
+  width: var(--activity-stream-width, 180px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs, 0.25rem);
+  z-index: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* The ribbon fades into the page at its foot so the oldest entries dissolve
+     rather than hitting a hard edge. */
+  -webkit-mask-image: linear-gradient(to bottom, hsl(0 0% 0% / 1) 0%, hsl(0 0% 0% / 0) 100%);
+  mask-image: linear-gradient(to bottom, hsl(0 0% 0% / 1) 0%, hsl(0 0% 0% / 0) 100%);
+  transition: padding-top var(--transition-base, 300ms);
+}
+
+/* A hairline scrollbar — present on scroll, never a chrome bar. */
+.activity-stream::-webkit-scrollbar { width: var(--border-width-xl, 4px); }
+.activity-stream::-webkit-scrollbar-thumb {
+  background: var(--border, hsl(0 0% 100% / 0.15));
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* ---- Cue card — one event in the ribbon ---- */
+.cue-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs, 0.25rem);
+  padding: var(--space-2xs, 0.125rem) var(--space-xs, 0.25rem);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm, 4px);
+  /* Idle-dim; the ribbon is peripheral until attended to. */
+  opacity: var(--activity-stream-idle-opacity, 0.35);
+  cursor: pointer;
+  animation: activity-stream-slide-in var(--transition-base, 300ms) ease forwards;
+  transition: opacity var(--transition-slow, 500ms);
+}
+
+/* Full presence on hover — either a single card or the whole rail. */
+.cue-card:hover,
+.activity-stream:hover .cue-card { opacity: 1; }
+
+.cue-card__dot {
+  width: var(--cue-card-dot-size, 6px);
+  height: var(--cue-card-dot-size, 6px);
+  flex-shrink: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--cue-card-dot-color, var(--state-idle, #6b7280));
+  opacity: 0.5;
+}
+
+/* data-type → colour. One attribute on the card picks the swatch; every
+   entry maps to the shared state/semantic palette so it re-themes for free. */
+.cue-card[data-type="yes_no_response"]   { --cue-card-dot-color: var(--state-speaking, #10b981); }
+.cue-card[data-type="scalar_param"]      { --cue-card-dot-color: var(--state-transcribing, #f59e0b); }
+.cue-card[data-type="text_input"]        { --cue-card-dot-color: var(--state-thinking, #3b82f6); }
+.cue-card[data-type="approval_response"] { --cue-card-dot-color: var(--state-recording, #ef4444); }
+.cue-card[data-type="cue_dispatch"]      { --cue-card-dot-color: var(--accent, var(--info, #38bdf8)); }
+.cue-card[data-type="gallery"]           { --cue-card-dot-color: var(--state-synthing, #17c3c3); }
+.cue-card[data-type="cuesheet_receipt"]  { --cue-card-dot-color: var(--success, #10b981); }
+.cue-card[data-type="timing"]            { --cue-card-dot-color: var(--text-secondary, #888); }
+.cue-card[data-type="model_signal"]      { --cue-card-dot-color: var(--state-transcribing, #f59e0b); }
+.cue-card[data-type="chip_op"]           { --cue-card-dot-color: var(--state-holding, #d0a85a); }
+.cue-card[data-type="chip_status"]       { --cue-card-dot-color: var(--state-holding, #d0a85a); }
+
+/* The faintest types read quieter still — they are telemetry, not events. */
+.cue-card[data-type="timing"] .cue-card__dot      { opacity: 0.3; }
+.cue-card[data-type="model_signal"] .cue-card__dot { opacity: 0.4; }
+
+.cue-card__label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cue-card__age {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+  opacity: 0.4;
+  white-space: nowrap;
+}
+
+/* ---- Cue pile — a grouped burst of one track ---- */
+.cue-pile {
+  margin-bottom: var(--space-xs, 0.25rem);
+  border-left: var(--border-width-md, 2px) solid var(--border, hsl(0 0% 100% / 0.15));
+  border-radius: var(--radius-sm, 4px);
+}
+
+.cue-pile__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs, 0.25rem);
+  padding: var(--space-2xs, 0.125rem) var(--space-xs, 0.25rem);
+  opacity: var(--activity-stream-idle-opacity, 0.35);
+  cursor: pointer;
+}
+.cue-pile:hover .cue-pile__header,
+.activity-stream:hover .cue-pile__header { opacity: 1; }
+
+.cue-pile__name {
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-bold, 600);
+  color: var(--text-secondary, hsl(0 0% 100% / 0.5));
+  text-transform: lowercase;
+  letter-spacing: var(--letter-spacing-wide, 0.04em);
+}
+
+.cue-pile__count {
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, hsl(0 0% 100% / 0.35));
+  opacity: 0.7;
+}
+
+.cue-pile__viewport { padding: 0 var(--space-2xs, 0.125rem); }
+
+.cue-pile__members {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-2xs, 0.125rem);
+  padding: 0 var(--space-2xs, 0.125rem);
+}
+
+/* Expanded: the list replaces the single featured card. */
+.cue-pile--expanded .cue-pile__members { display: flex; }
+.cue-pile--expanded .cue-pile__viewport { display: none; }
+
+/* ---- Motion vocabulary — enter slides in from the rail, leave fades out ---- */
+@keyframes activity-stream-slide-in {
+  from { opacity: 0; transform: translateX(var(--activity-stream-slide-distance, 30px)); }
+  to   { opacity: var(--activity-stream-idle-opacity, 0.35); transform: translateX(0); }
+}
+@keyframes activity-stream-fade-out {
+  from { opacity: var(--activity-stream-idle-opacity, 0.35); transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(calc(var(--activity-stream-slide-distance, 30px) * 0.66)); }
+}
+
+/* App sets --fading one beat before removing the node. */
+.cue-card--fading {
+  pointer-events: none;
+  animation: activity-stream-fade-out var(--transition-base, 300ms) ease forwards;
+}
+
+/* ---- Accessibility: no slide, fade, or crossfade motion. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cue-card,
+  .cue-card--fading { animation: none !important; }
+  .activity-stream,
+  .cue-card { transition: none; }
+}

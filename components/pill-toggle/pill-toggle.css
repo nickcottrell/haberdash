@@ -1,0 +1,117 @@
+/*
+ * Pill Toggle
+ * A badge-shaped on/off toggle for modes — Expressive, Live, and friends.
+ * Distinct from the base toggle (a switch): this is a *labelled pill* that
+ * reads as a mode badge. Off is a quiet outline; on is a filled accent with a
+ * soft glow. It is a real <button> carrying aria-pressed, so it is
+ * keyboard-operable and announces its state for free.
+ *
+ * Colour is driven by the semantic palette. The default on-state rides the
+ * accent role (--primary); the --live modifier rides --success. Re-theming is
+ * free — nothing hardcodes a mode colour.
+ *
+ * Structure:
+ *   .pill-toggle[data-on]          — block; a <button aria-pressed>. The app
+ *                                    flips data-on (and aria-pressed) on click.
+ *     .pill-toggle__dot            — optional leading status dot (fills when on)
+ *     .pill-toggle__label          — the mode name (uppercased, tracked)
+ *
+ * Modifiers:
+ *   .pill-toggle--live             — success-tinted "live" variant
+ *
+ * Behaviour (click handling, flipping data-on / aria-pressed, which modes are
+ * mutually exclusive) belongs to the app. This sheet owns structure,
+ * presentation, and the motion vocabulary only.
+ */
+
+.pill-toggle {
+  /* On-colour resolution. The accent role is the default; --live re-points it.
+     Everything downstream reads this one variable. */
+  --pill-toggle-color: var(--primary, #c9a0d0);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs, 0.5rem);
+  padding: var(--pill-toggle-pad-y, var(--space-xs, 0.35rem))
+           var(--pill-toggle-pad-x, var(--space-md, 0.9rem));
+  font-family: inherit;
+  font-size: var(--font-size-sm, 0.8125rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1;
+  letter-spacing: var(--pill-toggle-tracking, 0.06em);
+  text-transform: uppercase;
+
+  color: var(--text-secondary, #888);
+  background: transparent;
+  border: var(--border-width-sm, 1px) solid var(--border, #343434);
+  border-radius: var(--radius-full, 9999px);
+  cursor: pointer;
+  user-select: none;
+
+  transition: color var(--transition-fast, 150ms),
+              background-color var(--transition-fast, 150ms),
+              border-color var(--transition-fast, 150ms),
+              box-shadow var(--transition-fast, 150ms);
+}
+
+/* Hover (off): the border warms toward the mode's colour — a preview of on. */
+.pill-toggle:hover {
+  border-color: var(--pill-toggle-color);
+}
+
+/* Keyboard focus: a visible ring, never removed. */
+.pill-toggle:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--pill-toggle-color);
+  outline-offset: var(--border-width-md, 2px);
+}
+
+/* ---- On-state. The app sets data-on="true" (and aria-pressed="true"). ----
+   Filled accent + on-token text + a soft glow. The glow is the "lit" cue. */
+.pill-toggle[data-on="true"] {
+  color: var(--background, #161616);
+  background: var(--pill-toggle-color);
+  border-color: var(--pill-toggle-color);
+  box-shadow: 0 0 var(--pill-toggle-glow, 8px)
+              color-mix(in srgb, var(--pill-toggle-color) 50%, transparent);
+  animation: pill-toggle-light var(--transition-base, 300ms) ease-out;
+}
+
+/* ---- Leading status dot (optional). Dim when off, lit + haloed when on. ---- */
+.pill-toggle__dot {
+  width: var(--pill-toggle-dot-size, 8px);
+  height: var(--pill-toggle-dot-size, 8px);
+  flex: none;
+  border-radius: var(--radius-full, 9999px);
+  background: color-mix(in srgb, var(--pill-toggle-color) 45%, transparent);
+  transition: background-color var(--transition-fast, 150ms),
+              box-shadow var(--transition-fast, 150ms);
+}
+.pill-toggle[data-on="true"] .pill-toggle__dot {
+  background: var(--background, #161616);
+  box-shadow: 0 0 var(--pill-toggle-glow, 8px)
+              color-mix(in srgb, var(--background, #161616) 50%, transparent);
+}
+
+/* ---- Label ---- */
+.pill-toggle__label {
+  display: inline-block;
+}
+
+/* ---- Live variant — re-points the one colour variable to --success. ---- */
+.pill-toggle--live {
+  --pill-toggle-color: var(--success, #8fb98f);
+}
+
+/* ---- Motion vocabulary. A brief flare on turning on; nothing else. ---- */
+@keyframes pill-toggle-light {
+  0%   { box-shadow: 0 0 0 color-mix(in srgb, var(--pill-toggle-color) 50%, transparent); }
+  60%  { box-shadow: 0 0 calc(var(--pill-toggle-glow, 8px) * 1.6)
+                     color-mix(in srgb, var(--pill-toggle-color) 65%, transparent); }
+  100% { box-shadow: 0 0 var(--pill-toggle-glow, 8px)
+                     color-mix(in srgb, var(--pill-toggle-color) 50%, transparent); }
+}
+
+/* ---- Accessibility: no flare on state change. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .pill-toggle { animation: none !important; }
+}

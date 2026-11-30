@@ -8,6 +8,89 @@
 </head>
 <body>
   <div class="loaded-content visible" id="content">
+    <!-- Activity-Stream Section -->
+    <section>
+      <h2>Activity Stream + Cue Card</h2>
+<p class="mb-md text-secondary">A right-rail ribbon of decaying activity. The app spawns cards at the top; each slides in and dims to a resting opacity, then brightens on hover. Bursts of one track collapse into an expandable pile. In production <code>.activity-stream</code> is <code>position: fixed</code> to the right edge — the wrapper below pins it in-flow so the cards are visible on this page.</p>
+
+<!-- Preview-only scaffold: unpins the fixed rail and drops the foot-mask so
+     the ribbon renders in the document flow. Not part of the component. -->
+<style>
+  .activity-stream-demo .activity-stream {
+    position: static;
+    width: 220px;
+    height: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+</style>
+
+<div class="activity-stream-demo">
+<div class="activity-stream">
+
+  <!-- One event per card. data-type picks the dot colour from the state palette. -->
+  <div class="cue-card" data-type="yes_no_response">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Approved deploy</span>
+    <span class="cue-card__age">2s</span>
+  </div>
+
+  <div class="cue-card" data-type="cue_dispatch">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Dispatched build job</span>
+    <span class="cue-card__age">14s</span>
+  </div>
+
+  <div class="cue-card" data-type="text_input">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Typed a note to self that runs long and truncates</span>
+    <span class="cue-card__age">31s</span>
+  </div>
+
+  <!-- A grouped burst of one track. Click the header to toggle --expanded. -->
+  <div class="cue-pile cue-pile--expanded" data-track="markets">
+    <div class="cue-pile__header">
+      <span class="cue-pile__name">markets</span>
+      <span class="cue-pile__count">4</span>
+    </div>
+    <div class="cue-pile__viewport">
+      <div class="cue-card" data-type="model_signal">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">AAPL tick</span>
+        <span class="cue-card__age">1m</span>
+      </div>
+    </div>
+    <div class="cue-pile__members">
+      <div class="cue-card" data-type="model_signal">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">AAPL tick</span>
+        <span class="cue-card__age">1m</span>
+      </div>
+      <div class="cue-card" data-type="model_signal">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">MSFT tick</span>
+        <span class="cue-card__age">1m</span>
+      </div>
+      <div class="cue-card" data-type="timing">
+        <span class="cue-card__dot"></span>
+        <span class="cue-card__label">latency 42ms</span>
+        <span class="cue-card__age">2m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- A card the app has marked for removal: fades and slides out, then drops. -->
+  <div class="cue-card cue-card--fading" data-type="chip_status">
+    <span class="cue-card__dot"></span>
+    <span class="cue-card__label">Chip resync (leaving)</span>
+    <span class="cue-card__age">3m</span>
+  </div>
+
+</div>
+</div>
+
+    </section>
+
     <!-- Alert Section -->
     <section>
       <h2>Alerts</h2>
@@ -136,6 +219,180 @@
 
     </section>
 
+    <!-- Chat-Card Section -->
+    <section>
+      <h2>Chat Card</h2>
+<div class="flex flex--col gap-lg">
+
+  <!-- User turn: aligns left. Mute/pin rail reveals on hover; one speakable body. -->
+  <article class="card chat-card chat-card--user">
+    <header class="chat-card__header">
+      <h3 class="chat-card__speaker">You</h3>
+      <time class="chat-card__timestamp">just now</time>
+    </header>
+    <ul class="chat-card__actions">
+      <li>
+        <button class="chat-card__action" type="button" aria-pressed="false" aria-label="Mute this message" title="mute">&#128263;</button>
+      </li>
+      <li>
+        <button class="chat-card__action" type="button" aria-pressed="false" aria-label="Pin this message" title="pin">&#128204;</button>
+      </li>
+    </ul>
+    <div class="chat-card__body">
+      <p class="tts-speakable">Walk me through how a chat turn should animate in.</p>
+    </div>
+  </article>
+
+  <!-- Assistant turn: aligns right. Live status dot in the header slot
+       (state-dot composed at --sm), multiple speakable paragraphs, one mid-speech. -->
+  <article class="card chat-card chat-card--assistant">
+    <header class="chat-card__header">
+      <span class="state-dot state-dot--sm" data-state="speaking" role="status" aria-label="Speaking">
+        <span class="state-dot__inner"></span>
+      </span>
+      <h3 class="chat-card__speaker">Assistant</h3>
+      <time class="chat-card__timestamp">just now</time>
+    </header>
+    <div class="chat-card__body">
+      <p class="tts-speakable is-speaking">Each turn settles in from its own side — left for you, right for me.</p>
+      <p class="tts-speakable">Hover any paragraph to preview it; the one being read keeps a calmer highlight.</p>
+    </div>
+    <ul class="chat-card__reactions">
+      <li><button class="chat-card__reaction" type="button" aria-pressed="true" aria-label="Thumbs up">&#128077;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Heart">&#10084;&#65039;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Laugh">&#128514;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Thinking">&#129300;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Fire">&#128293;</button></li>
+    </ul>
+  </article>
+
+  <!-- Muted turn: a de-emphasised echo (dimmed, slightly shrunk). -->
+  <article class="card chat-card chat-card--user chat-card--muted">
+    <header class="chat-card__header">
+      <h3 class="chat-card__speaker">You</h3>
+      <time class="chat-card__timestamp">2m ago</time>
+    </header>
+    <div class="chat-card__body">
+      <p class="tts-speakable">This one got muted — kept for the thread, pulled back from attention.</p>
+    </div>
+  </article>
+
+</div>
+
+    </section>
+
+    <!-- Dialog Section -->
+    <section>
+      <h2>Dialog / Lightbox</h2>
+<!--
+  Dialog / Lightbox — one modal surface, three variants.
+
+  The app owns behaviour: it toggles the [open] attribute (native <dialog>) or
+  a data-open="true" hook to show each modal, moves the gallery index, traps
+  focus, and adds .dialog-scroll-lock to <body> while a modal is open. These
+  examples are shown open (data-open="true") so every variant is visible at once.
+
+  Migrating maestro-js: swap .lightbox → .dialog, .lightbox__* → .dialog__*,
+  .yesno-lightbox → .dialog.dialog--yes-no, .gallery-lightbox → .dialog.dialog--gallery.
+-->
+
+<!-- 1. Default dialog: header + scrollable body + right-aligned footer. -->
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <article class="dialog__content">
+    <header class="dialog__header">
+      <h3 class="dialog__title" id="dlgTitle">Connect to your local model</h3>
+      <button class="dialog__close" aria-label="Close">&times;</button>
+    </header>
+    <div class="dialog__body">
+      <p class="text-secondary mb-md">Your model and your data stay on this computer. Type the code the broker printed to connect.</p>
+      <div class="form-group">
+        <label class="form__label" for="dlgCode">Code</label>
+        <input class="form__input" id="dlgCode" type="text" placeholder="XXXX" spellcheck="false" autocomplete="off">
+      </div>
+    </div>
+    <footer class="dialog__footer">
+      <button class="btn btn--secondary">Cancel</button>
+      <button class="btn btn--primary">Connect</button>
+    </footer>
+  </article>
+</div>
+
+<!-- 2. Yes / No: a big question with two equal 50/50 action buttons. -->
+<div class="dialog dialog--yes-no" role="dialog" aria-modal="true" aria-labelledby="dlgQuestion" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <article class="dialog__content">
+    <h3 class="dialog__question" id="dlgQuestion">Push this take to the shared surface?</h3>
+    <footer class="dialog__footer">
+      <button class="btn btn--secondary">No</button>
+      <button class="btn btn--primary">Yes</button>
+    </footer>
+  </article>
+</div>
+
+<!-- 3. Compact: a narrow panel for short confirmations. -->
+<div class="dialog dialog--compact" role="dialog" aria-modal="true" aria-labelledby="dlgCompactTitle" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <article class="dialog__content">
+    <header class="dialog__header">
+      <h3 class="dialog__title" id="dlgCompactTitle">Let go of this pin?</h3>
+      <button class="dialog__close" aria-label="Close">&times;</button>
+    </header>
+    <div class="dialog__body">
+      <p class="text-secondary">It will decay on the normal schedule once released.</p>
+    </div>
+    <footer class="dialog__footer">
+      <button class="btn btn--secondary">Keep</button>
+      <button class="btn btn--error">Let Go</button>
+    </footer>
+  </article>
+</div>
+
+<!-- 4. Gallery: full-bleed stage, prev/next nav, counter, caption footer. -->
+<div class="dialog dialog--gallery" role="dialog" aria-modal="true" aria-label="Media gallery" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <div class="dialog__content">
+    <header class="dialog__header">
+      <h3 class="dialog__title">deployed.svg</h3>
+      <span class="dialog__counter">3 / 12</span>
+      <button class="dialog__close" aria-label="Close gallery">&times;</button>
+    </header>
+    <figure class="dialog__stage">
+      <button class="dialog__nav dialog__nav--prev" aria-label="Previous">&#8249;</button>
+      <img class="dialog__image" src="https://picsum.photos/900/600" alt="Gallery item">
+      <button class="dialog__nav dialog__nav--next" aria-label="Next">&#8250;</button>
+    </figure>
+    <footer class="dialog__footer">
+      <p class="dialog__caption">A voice card rendered to SVG, three of twelve.</p>
+    </footer>
+  </div>
+</div>
+
+    </section>
+
+    <!-- Drop-Zone Section -->
+    <section>
+      <h2>Drop Zone</h2>
+<div class="flex flex--col gap-lg">
+
+  <p class="text-secondary">
+    The app toggles <code>.drop-zone--active</code> on a real dragenter. Shown
+    active here so the curtain, dashed frame, and centred prompt are visible.
+  </p>
+
+  <!-- The full-viewport curtain. In production this is a sibling of the page
+       content with position: fixed; inset: 0; --active is the only thing the
+       drag handlers add/remove. Shown here with position/inset neutralized so
+       the bounded preview sits in flow instead of covering the showcase page. -->
+  <div class="drop-zone drop-zone--active" role="region" aria-label="Drop files to upload"
+       style="position: static; inset: auto; min-height: 160px;">
+    <span class="drop-zone__label">Drop to view</span>
+  </div>
+
+</div>
+
+    </section>
+
     <!-- Form Section -->
     <section>
       <h2>Forms</h2>
@@ -212,6 +469,86 @@
 
     </section>
 
+    <!-- Gallery Section -->
+    <section>
+      <h2>Gallery</h2>
+<!--
+  Gallery — three in-content media layouts off one element vocabulary.
+  The app picks the layout modifier from the item count (1 → hero,
+  2 → compare, 3+ → strip) and opens the lightbox (dialog--gallery) on
+  item click. Markup only here; no JS.
+-->
+
+<!-- STRIP: 3+ thumbnails, horizontal snap-scroll. Items are real buttons. -->
+<figure class="gallery gallery--strip" data-gallery-id="shoot-01">
+  <div class="gallery__header">
+    <figcaption class="gallery__title">Spring campaign — contact sheet</figcaption>
+    <span class="text-secondary font-sm">8 images</span>
+  </div>
+
+  <div class="gallery__track" role="list">
+    <button class="gallery__item" data-index="0" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1015/240/160" alt="River bend from above" loading="lazy">
+      <span class="gallery__caption">River bend</span>
+    </button>
+
+    <!-- A video item: the play badge sits over the poster thumbnail. -->
+    <button class="gallery__item" data-index="1" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1016/240/160" alt="Trail flyover" loading="lazy">
+      <span class="gallery__badge" aria-hidden="true"></span>
+      <span class="gallery__caption">Trail flyover</span>
+    </button>
+
+    <!-- A video with no poster yet: the placeholder fill carries the badge. -->
+    <button class="gallery__item" data-index="2" role="listitem">
+      <div class="gallery__thumb gallery__thumb--video"></div>
+      <span class="gallery__badge" aria-hidden="true"></span>
+      <span class="gallery__caption">Timelapse</span>
+    </button>
+
+    <button class="gallery__item" data-index="3" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1018/240/160" alt="Forest canopy" loading="lazy">
+      <span class="gallery__caption">Canopy</span>
+    </button>
+
+    <!-- The app adds --error when an image fails; the void labels itself. -->
+    <button class="gallery__item gallery__item--error" data-index="4" role="listitem">
+      <img class="gallery__thumb" src="" alt="Image not found">
+    </button>
+  </div>
+
+  <p class="gallery__count">5 items</p>
+</figure>
+
+<!-- HERO: a single cover image, full width. Same elements, one item. -->
+<figure class="gallery gallery--hero" data-gallery-id="shoot-02">
+  <div class="gallery__header">
+    <figcaption class="gallery__title">Cover frame</figcaption>
+  </div>
+  <div class="gallery__track" role="list">
+    <button class="gallery__item" data-index="0" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1024/960/320" alt="Coastline at dawn" loading="lazy">
+    </button>
+  </div>
+</figure>
+
+<!-- COMPARE: two images, side by side. Track becomes a 2-up grid. -->
+<figure class="gallery gallery--compare" data-gallery-id="shoot-03">
+  <div class="gallery__header">
+    <figcaption class="gallery__title">Before / after</figcaption>
+  </div>
+  <div class="gallery__track" role="list">
+    <button class="gallery__item" data-index="0" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1039/480/320" alt="Before — ungraded" loading="lazy">
+    </button>
+    <button class="gallery__item" data-index="1" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1040/480/320" alt="After — graded" loading="lazy">
+    </button>
+  </div>
+</figure>
+
+    </section>
+
     <!-- List-Card Section -->
     <section>
       <h2>List Cards</h2>
@@ -248,6 +585,122 @@
       </div>
     </li>
   </ul>
+</div>
+
+    </section>
+
+    <!-- Menu Section -->
+    <section>
+      <h2>Menu / Popover</h2>
+<p class="mb-md text-secondary">A floating action menu anchored to a trigger. The app positions the panel and wires the close button and item clicks — this sheet owns the panel, header, and the open motion. Compose it on top of <code>.list-card</code>.</p>
+
+<div class="list-card menu" role="menu" aria-label="What would you like to do?">
+  <header class="list-card__header menu__header">
+    <h3 class="list-card__title menu__title">What would you like to do?</h3>
+    <button class="menu__close" type="button" aria-label="Close">&times;</button>
+  </header>
+  <ul class="list-card__list menu__list">
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">🎙️</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Start a voice note</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Record and transcribe on the spot</span>
+      </span>
+    </li>
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">📌</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Pin the current settings</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Hold this state for the next turn</span>
+      </span>
+    </li>
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">📸</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Push a take</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Capture the surface as a citable edition</span>
+      </span>
+    </li>
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">🧹</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Clear the screen</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Sweep the view — your memory stays</span>
+      </span>
+    </li>
+  </ul>
+</div>
+
+    </section>
+
+    <!-- Pill-Toggle Section -->
+    <section>
+      <h2>Pill Toggle</h2>
+<div class="flex gap-xs items-center">
+  <button type="button" class="pill-toggle" data-on="true" aria-pressed="true">
+    <span class="pill-toggle__dot"></span>
+    <span class="pill-toggle__label">Expressive</span>
+  </button>
+
+  <button type="button" class="pill-toggle pill-toggle--live" data-on="false" aria-pressed="false">
+    <span class="pill-toggle__dot"></span>
+    <span class="pill-toggle__label">Live</span>
+  </button>
+
+  <button type="button" class="pill-toggle" data-on="false" aria-pressed="false">
+    <span class="pill-toggle__label">Captions</span>
+  </button>
+</div>
+
+    </section>
+
+    <!-- Presence-Dot Section -->
+    <section>
+      <h2>Presence Dot</h2>
+<div class="flex flex--col gap-xl">
+
+  <!-- The three presence states. Active breathes; away and idle hold steady. -->
+  <div class="flex flex--col gap-sm">
+    <span class="presence-dot" data-presence="active" role="status" aria-label="Active, here now">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">active — here now (pulses)</span>
+    </span>
+    <span class="presence-dot" data-presence="away" role="status" aria-label="Away">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">away — stepped off</span>
+    </span>
+    <span class="presence-dot" data-presence="idle" role="status" aria-label="Idle">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">idle — quiet</span>
+    </span>
+  </div>
+
+  <!-- Multi-source: several participants on one surface, each its own hue.
+       The app sets --presence-dot-color per dot to override the state default;
+       cue-vox carries no override, so it falls back to the active colour. -->
+  <div class="flex items-center gap-lg">
+    <span class="presence-dot presence-dot--md" data-presence="active" style="--presence-dot-color: var(--info)">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">Nick</span>
+    </span>
+    <span class="presence-dot presence-dot--md" data-presence="active">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">cue-vox</span>
+    </span>
+    <span class="presence-dot presence-dot--md" data-presence="active" style="--presence-dot-color: var(--primary)">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">C2D2</span>
+    </span>
+  </div>
+
+  <!-- Prominent "you are here" marker at the large size. -->
+  <div class="flex items-center gap-sm">
+    <span class="presence-dot presence-dot--lg" data-presence="active" aria-label="You are here">
+      <span class="presence-dot__inner"></span>
+    </span>
+    <span class="text-secondary">large marker — <code>data-presence="active"</code></span>
+  </div>
+
 </div>
 
     </section>
@@ -320,53 +773,227 @@
     <!-- Slider Section -->
     <section>
       <h2>Sliders</h2>
+<!-- Base: heading row with a live value badge -->
 <div class="slider">
   <div class="slider__label">
-    <span>Volume Control</span>
-    <span class="font-bold">75</span>
+    <label for="volume-slider">Volume</label>
+    <span class="slider__value">75</span>
   </div>
-  <input
-    type="range"
-    id="volume-slider"
-    class="slider__input"
-    min="0"
-    max="100"
-    value="75"
-  >
+  <div class="slider__track">
+    <input type="range" id="volume-slider" class="slider__input" min="0" max="100" value="75">
+  </div>
 </div>
 
+<!-- Labelled: low/high end captions under the track -->
 <div class="slider">
   <div class="slider__label">
-    <span>Brightness</span>
-    <span class="font-bold">50</span>
+    <label for="brightness-slider">Brightness</label>
+    <span class="slider__value">50</span>
   </div>
-  <input
-    type="range"
-    id="brightness-slider"
-    class="slider__input"
-    min="0"
-    max="100"
-    value="50"
-  >
+  <div class="slider__track">
+    <input type="range" id="brightness-slider" class="slider__input" min="0" max="100" value="50">
+  </div>
   <div class="slider__labels">
-    <span>Low</span>
-    <span>High</span>
+    <span class="slider__end slider__end--low">Dim</span>
+    <span class="slider__end slider__end--high">Bright</span>
   </div>
 </div>
 
+<!-- Inline: label, track, and value on one row (the "comfort" shape) -->
+<div class="slider slider--inline">
+  <label for="comfort-slider" class="text-secondary font-sm">Aa</label>
+  <input type="range" id="comfort-slider" class="slider__input" min="0" max="100" value="60">
+  <span class="slider__value">60</span>
+</div>
+
+<!-- Log scale: data-scale tells the app how to map ticks; CSS only marks it -->
 <div class="slider">
   <div class="slider__label">
-    <span>Temperature</span>
-    <span class="font-bold">20°C</span>
+    <label for="freq-slider">Frequency</label>
+    <span class="slider__value">1&#8201;kHz</span>
   </div>
-  <input
-    type="range"
-    id="temp-slider"
-    class="slider__input"
-    min="-10"
-    max="40"
-    value="20"
-  >
+  <div class="slider__track">
+    <input type="range" id="freq-slider" class="slider__input" min="20" max="20000" value="1000" data-scale="log">
+  </div>
+  <div class="slider__labels">
+    <span class="slider__end slider__end--low">20&#8201;Hz</span>
+    <span class="slider__end slider__end--high">20&#8201;kHz</span>
+  </div>
+</div>
+
+<!-- Vertical: the aperture dial. Low value sits at the bottom. The app sets
+     --slider-thumb-color per value to drive a VRGB hue ramp. -->
+<div class="flex gap-2xl items-start">
+  <div class="slider slider--vertical">
+    <span class="slider__value">80</span>
+    <div class="slider__track">
+      <input type="range" id="aperture-slider" class="slider__input" min="0" max="100" value="80">
+    </div>
+    <div class="slider__labels">
+      <span class="slider__end slider__end--low">Brief</span>
+      <span class="slider__end slider__end--high">Reflective</span>
+    </div>
+  </div>
+</div>
+
+    </section>
+
+    <!-- State-Dot Section -->
+    <section>
+      <h2>State Dot</h2>
+<div class="flex flex--col gap-xl">
+
+  <!-- Hero dot: the centre-of-canvas indicator, one state at a time. -->
+  <div class="flex items-center gap-lg">
+    <div class="state-dot" data-state="thinking" role="status" aria-label="Thinking">
+      <div class="state-dot__inner"></div>
+      <div class="state-dot__particles"></div>
+    </div>
+    <span class="text-secondary">Hero dot — <code>data-state="thinking"</code>, particle layer ready</span>
+  </div>
+
+  <!-- Inline status role: the same component at --sm. -->
+  <div class="flex flex--col gap-sm">
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="idle"><span class="state-dot__inner"></span></span> idle</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="recording"><span class="state-dot__inner"></span></span> recording</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="transcribing"><span class="state-dot__inner"></span></span> transcribing</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="thinking"><span class="state-dot__inner"></span></span> thinking</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="speaking"><span class="state-dot__inner"></span></span> speaking</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="synthing"><span class="state-dot__inner"></span></span> synthing (pulses)</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="holding"><span class="state-dot__inner"></span></span> holding (pulses)</span>
+  </div>
+
+  <!-- Medium step, generic status states. -->
+  <div class="flex items-center gap-lg">
+    <span class="state-dot state-dot--md" data-state="loading"><span class="state-dot__inner"></span></span>
+    <span class="state-dot state-dot--md" data-state="ready"><span class="state-dot__inner"></span></span>
+    <span class="state-dot state-dot--md" data-state="error"><span class="state-dot__inner"></span></span>
+    <span class="text-secondary">loading · ready · error</span>
+  </div>
+
+</div>
+
+    </section>
+
+    <!-- Structured-Question Section -->
+    <section>
+      <h2>Structured Question</h2>
+<div class="flex flex--col gap-xl">
+
+  <!-- YES / NO — the base primitive. Large paired targets; intent maps to
+       .btn modifiers (yes = primary, no = secondary). -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">Should I commit the staged changes?</p>
+      <div class="structured-question">
+        <div class="structured-question__choices" role="group" aria-label="Yes or no">
+          <button class="btn btn--primary">Yes</button>
+          <button class="btn btn--secondary">No</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ANSWERED — the live controls are gone; a quiet echo stands in. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">Should I commit the staged changes?</p>
+      <div class="structured-question">
+        <div class="structured-question__choices" role="group" aria-label="Yes or no">
+          <button class="btn btn--primary" disabled>Yes</button>
+          <button class="btn btn--secondary" disabled>No</button>
+        </div>
+        <span class="structured-question__indicator">You chose <strong>Yes</strong></span>
+      </div>
+    </div>
+  </article>
+
+  <!-- SCALAR — the scalar primitive drops in a .slider, framed by the block. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">How aggressive should the cleanup be?</p>
+      <div class="structured-question">
+        <div class="slider">
+          <div class="slider__track">
+            <input type="range" class="slider__input" min="0" max="10" value="6" aria-label="Cleanup aggressiveness">
+          </div>
+          <div class="slider__labels">
+            <span class="slider__end slider__end--low text-secondary">Gentle</span>
+            <span class="slider__value">6</span>
+            <span class="slider__end slider__end--high text-secondary">Aggressive</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- TEXT — the free-text primitive borrows .form__textarea. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">What should the commit message say?</p>
+      <div class="structured-question">
+        <div class="form-group">
+          <textarea class="form__textarea" rows="3" placeholder="Type your answer…"></textarea>
+        </div>
+        <div class="structured-question__choices">
+          <button class="btn btn--primary">Submit</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- TEXT, ANSWERED — a left-aligned echo, clamped to two lines. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">What should the commit message say?</p>
+      <div class="structured-question">
+        <span class="structured-question__indicator structured-question__indicator--text">
+          You answered:
+          <span class="structured-question__submitted">fix: resolve the stale-cache race on reconnect by keying the channel to the live pairing session, so a bounced broker never serves an orphaned runner</span>
+        </span>
+      </div>
+    </div>
+  </article>
+
+  <!-- APPROVAL GATE — the doc/approval primitive. Left accent, tinted panel,
+       a fade-masked preview, and confirm / reject that read as consequence. -->
+  <article class="card">
+    <div class="card__body">
+      <div class="structured-question approval-gate">
+        <p class="card__description approval-gate__title">Write the proposed changes?</p>
+        <p class="card__description approval-gate__target">core/broker/session.py</p>
+        <div class="approval-gate__preview">
+          <pre class="approval-gate__preview-text">@@ -12,7 +12,9 @@ def open_channel(session):
+-    name = "maestro-inference"
++    name = "maestro-inference:" + session.hex
+     ch = BroadcastChannel(name)
+     ch.on_message(route)
++    # stray sessions land on a different channel name — inaudible
++    log.debug("channel keyed to %s", name)
+     return ch</pre>
+        </div>
+        <div class="structured-question__choices" role="group" aria-label="Confirm or reject">
+          <button class="btn btn--success">Confirm</button>
+          <button class="btn btn--error">Reject</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DESTRUCTIVE GATE — same frame, warning accent for an irreversible act. -->
+  <article class="card">
+    <div class="card__body">
+      <div class="structured-question approval-gate approval-gate--danger">
+        <p class="card__description approval-gate__title">Delete the untracked build artifacts?</p>
+        <p class="card__description approval-gate__target">dist/ — 48 files</p>
+        <div class="structured-question__choices" role="group" aria-label="Confirm or reject">
+          <button class="btn btn--error">Delete</button>
+          <button class="btn btn--secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
 </div>
 
     </section>
@@ -426,6 +1053,56 @@
     </span>
     <span class="toggle__label">Dark mode (checked)</span>
   </label>
+</div>
+
+    </section>
+
+    <!-- Token-Chip Section -->
+    <section>
+      <h2>Token Chip</h2>
+<div class="flex flex--col gap-sm">
+
+  <!-- A pinned token: type dot + label/value + a live decay countdown.
+       data-type picks the dot colour; the app ticks the __ttl text. -->
+  <article class="token-chip" data-type="scalar" data-token-id="ctx_urgency_123">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Urgency</p>
+      <p class="token-chip__value">high</p>
+      <p class="token-chip__ttl">cools in 42m — tap to renew</p>
+    </div>
+  </article>
+
+  <!-- A yes/no response. No value line needed — label carries it. -->
+  <article class="token-chip" data-type="yes_no" data-token-id="ctx_deploy_ok">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Deploy approved</p>
+      <p class="token-chip__ttl">cools in 8m</p>
+    </div>
+  </article>
+
+  <!-- A gallery token with the optional view action. -->
+  <article class="token-chip" data-type="gallery" data-token-id="ctx_gallery_7">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Render set</p>
+      <p class="token-chip__value">4 images</p>
+      <p class="token-chip__ttl">cools in 1h 12m</p>
+      <button type="button" class="token-chip__view">View in chat</button>
+    </div>
+  </article>
+
+  <!-- Long text that must truncate, not wrap. -->
+  <article class="token-chip" data-type="text" data-token-id="ctx_note_long">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Note</p>
+      <p class="token-chip__value">a value far too long for one chip and so it ellipsises</p>
+      <p class="token-chip__ttl">cools in 20m</p>
+    </div>
+  </article>
+
 </div>
 
     </section>

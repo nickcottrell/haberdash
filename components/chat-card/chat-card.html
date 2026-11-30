@@ -1,0 +1,56 @@
+<div class="flex flex--col gap-lg">
+
+  <!-- User turn: aligns left. Mute/pin rail reveals on hover; one speakable body. -->
+  <article class="card chat-card chat-card--user">
+    <header class="chat-card__header">
+      <h3 class="chat-card__speaker">You</h3>
+      <time class="chat-card__timestamp">just now</time>
+    </header>
+    <ul class="chat-card__actions">
+      <li>
+        <button class="chat-card__action" type="button" aria-pressed="false" aria-label="Mute this message" title="mute">&#128263;</button>
+      </li>
+      <li>
+        <button class="chat-card__action" type="button" aria-pressed="false" aria-label="Pin this message" title="pin">&#128204;</button>
+      </li>
+    </ul>
+    <div class="chat-card__body">
+      <p class="tts-speakable">Walk me through how a chat turn should animate in.</p>
+    </div>
+  </article>
+
+  <!-- Assistant turn: aligns right. Live status dot in the header slot
+       (state-dot composed at --sm), multiple speakable paragraphs, one mid-speech. -->
+  <article class="card chat-card chat-card--assistant">
+    <header class="chat-card__header">
+      <span class="state-dot state-dot--sm" data-state="speaking" role="status" aria-label="Speaking">
+        <span class="state-dot__inner"></span>
+      </span>
+      <h3 class="chat-card__speaker">Assistant</h3>
+      <time class="chat-card__timestamp">just now</time>
+    </header>
+    <div class="chat-card__body">
+      <p class="tts-speakable is-speaking">Each turn settles in from its own side — left for you, right for me.</p>
+      <p class="tts-speakable">Hover any paragraph to preview it; the one being read keeps a calmer highlight.</p>
+    </div>
+    <ul class="chat-card__reactions">
+      <li><button class="chat-card__reaction" type="button" aria-pressed="true" aria-label="Thumbs up">&#128077;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Heart">&#10084;&#65039;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Laugh">&#128514;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Thinking">&#129300;</button></li>
+      <li><button class="chat-card__reaction" type="button" aria-pressed="false" aria-label="Fire">&#128293;</button></li>
+    </ul>
+  </article>
+
+  <!-- Muted turn: a de-emphasised echo (dimmed, slightly shrunk). -->
+  <article class="card chat-card chat-card--user chat-card--muted">
+    <header class="chat-card__header">
+      <h3 class="chat-card__speaker">You</h3>
+      <time class="chat-card__timestamp">2m ago</time>
+    </header>
+    <div class="chat-card__body">
+      <p class="tts-speakable">This one got muted — kept for the thread, pulled back from attention.</p>
+    </div>
+  </article>
+
+</div>

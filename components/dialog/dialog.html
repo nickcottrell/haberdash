@@ -1,0 +1,83 @@
+<!--
+  Dialog / Lightbox — one modal surface, three variants.
+
+  The app owns behaviour: it toggles the [open] attribute (native <dialog>) or
+  a data-open="true" hook to show each modal, moves the gallery index, traps
+  focus, and adds .dialog-scroll-lock to <body> while a modal is open. These
+  examples are shown open (data-open="true") so every variant is visible at once.
+
+  Migrating maestro-js: swap .lightbox → .dialog, .lightbox__* → .dialog__*,
+  .yesno-lightbox → .dialog.dialog--yes-no, .gallery-lightbox → .dialog.dialog--gallery.
+-->
+
+<!-- 1. Default dialog: header + scrollable body + right-aligned footer. -->
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <article class="dialog__content">
+    <header class="dialog__header">
+      <h3 class="dialog__title" id="dlgTitle">Connect to your local model</h3>
+      <button class="dialog__close" aria-label="Close">&times;</button>
+    </header>
+    <div class="dialog__body">
+      <p class="text-secondary mb-md">Your model and your data stay on this computer. Type the code the broker printed to connect.</p>
+      <div class="form-group">
+        <label class="form__label" for="dlgCode">Code</label>
+        <input class="form__input" id="dlgCode" type="text" placeholder="XXXX" spellcheck="false" autocomplete="off">
+      </div>
+    </div>
+    <footer class="dialog__footer">
+      <button class="btn btn--secondary">Cancel</button>
+      <button class="btn btn--primary">Connect</button>
+    </footer>
+  </article>
+</div>
+
+<!-- 2. Yes / No: a big question with two equal 50/50 action buttons. -->
+<div class="dialog dialog--yes-no" role="dialog" aria-modal="true" aria-labelledby="dlgQuestion" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <article class="dialog__content">
+    <h3 class="dialog__question" id="dlgQuestion">Push this take to the shared surface?</h3>
+    <footer class="dialog__footer">
+      <button class="btn btn--secondary">No</button>
+      <button class="btn btn--primary">Yes</button>
+    </footer>
+  </article>
+</div>
+
+<!-- 3. Compact: a narrow panel for short confirmations. -->
+<div class="dialog dialog--compact" role="dialog" aria-modal="true" aria-labelledby="dlgCompactTitle" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <article class="dialog__content">
+    <header class="dialog__header">
+      <h3 class="dialog__title" id="dlgCompactTitle">Let go of this pin?</h3>
+      <button class="dialog__close" aria-label="Close">&times;</button>
+    </header>
+    <div class="dialog__body">
+      <p class="text-secondary">It will decay on the normal schedule once released.</p>
+    </div>
+    <footer class="dialog__footer">
+      <button class="btn btn--secondary">Keep</button>
+      <button class="btn btn--error">Let Go</button>
+    </footer>
+  </article>
+</div>
+
+<!-- 4. Gallery: full-bleed stage, prev/next nav, counter, caption footer. -->
+<div class="dialog dialog--gallery" role="dialog" aria-modal="true" aria-label="Media gallery" data-open="true">
+  <div class="dialog__backdrop"></div>
+  <div class="dialog__content">
+    <header class="dialog__header">
+      <h3 class="dialog__title">deployed.svg</h3>
+      <span class="dialog__counter">3 / 12</span>
+      <button class="dialog__close" aria-label="Close gallery">&times;</button>
+    </header>
+    <figure class="dialog__stage">
+      <button class="dialog__nav dialog__nav--prev" aria-label="Previous">&#8249;</button>
+      <img class="dialog__image" src="https://picsum.photos/900/600" alt="Gallery item">
+      <button class="dialog__nav dialog__nav--next" aria-label="Next">&#8250;</button>
+    </figure>
+    <footer class="dialog__footer">
+      <p class="dialog__caption">A voice card rendered to SVG, three of twelve.</p>
+    </footer>
+  </div>
+</div>

@@ -1,5 +1,5 @@
 {
   "name": "Sliders",
-  "description": "Range input controls with labels and output values",
+  "description": "Range input controls with a heading row, low/high end labels, and a tabular-nums value badge — in horizontal, inline, and vertical (aperture-dial) shapes. The thumb reads --slider-thumb-color for a per-value VRGB hue ramp, and data-scale marks log vs linear for the app",
   "category": "Forms"
 }

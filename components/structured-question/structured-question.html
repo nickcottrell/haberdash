@@ -1,0 +1,117 @@
+<div class="flex flex--col gap-xl">
+
+  <!-- YES / NO — the base primitive. Large paired targets; intent maps to
+       .btn modifiers (yes = primary, no = secondary). -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">Should I commit the staged changes?</p>
+      <div class="structured-question">
+        <div class="structured-question__choices" role="group" aria-label="Yes or no">
+          <button class="btn btn--primary">Yes</button>
+          <button class="btn btn--secondary">No</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ANSWERED — the live controls are gone; a quiet echo stands in. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">Should I commit the staged changes?</p>
+      <div class="structured-question">
+        <div class="structured-question__choices" role="group" aria-label="Yes or no">
+          <button class="btn btn--primary" disabled>Yes</button>
+          <button class="btn btn--secondary" disabled>No</button>
+        </div>
+        <span class="structured-question__indicator">You chose <strong>Yes</strong></span>
+      </div>
+    </div>
+  </article>
+
+  <!-- SCALAR — the scalar primitive drops in a .slider, framed by the block. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">How aggressive should the cleanup be?</p>
+      <div class="structured-question">
+        <div class="slider">
+          <div class="slider__track">
+            <input type="range" class="slider__input" min="0" max="10" value="6" aria-label="Cleanup aggressiveness">
+          </div>
+          <div class="slider__labels">
+            <span class="slider__end slider__end--low text-secondary">Gentle</span>
+            <span class="slider__value">6</span>
+            <span class="slider__end slider__end--high text-secondary">Aggressive</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- TEXT — the free-text primitive borrows .form__textarea. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">What should the commit message say?</p>
+      <div class="structured-question">
+        <div class="form-group">
+          <textarea class="form__textarea" rows="3" placeholder="Type your answer…"></textarea>
+        </div>
+        <div class="structured-question__choices">
+          <button class="btn btn--primary">Submit</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- TEXT, ANSWERED — a left-aligned echo, clamped to two lines. -->
+  <article class="card">
+    <div class="card__body">
+      <p class="card__description">What should the commit message say?</p>
+      <div class="structured-question">
+        <span class="structured-question__indicator structured-question__indicator--text">
+          You answered:
+          <span class="structured-question__submitted">fix: resolve the stale-cache race on reconnect by keying the channel to the live pairing session, so a bounced broker never serves an orphaned runner</span>
+        </span>
+      </div>
+    </div>
+  </article>
+
+  <!-- APPROVAL GATE — the doc/approval primitive. Left accent, tinted panel,
+       a fade-masked preview, and confirm / reject that read as consequence. -->
+  <article class="card">
+    <div class="card__body">
+      <div class="structured-question approval-gate">
+        <p class="card__description approval-gate__title">Write the proposed changes?</p>
+        <p class="card__description approval-gate__target">core/broker/session.py</p>
+        <div class="approval-gate__preview">
+          <pre class="approval-gate__preview-text">@@ -12,7 +12,9 @@ def open_channel(session):
+-    name = "maestro-inference"
++    name = "maestro-inference:" + session.hex
+     ch = BroadcastChannel(name)
+     ch.on_message(route)
++    # stray sessions land on a different channel name — inaudible
++    log.debug("channel keyed to %s", name)
+     return ch</pre>
+        </div>
+        <div class="structured-question__choices" role="group" aria-label="Confirm or reject">
+          <button class="btn btn--success">Confirm</button>
+          <button class="btn btn--error">Reject</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DESTRUCTIVE GATE — same frame, warning accent for an irreversible act. -->
+  <article class="card">
+    <div class="card__body">
+      <div class="structured-question approval-gate approval-gate--danger">
+        <p class="card__description approval-gate__title">Delete the untracked build artifacts?</p>
+        <p class="card__description approval-gate__target">dist/ — 48 files</p>
+        <div class="structured-question__choices" role="group" aria-label="Confirm or reject">
+          <button class="btn btn--error">Delete</button>
+          <button class="btn btn--secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</div>

@@ -1,0 +1,45 @@
+<div class="flex flex--col gap-xl">
+
+  <!-- The three presence states. Active breathes; away and idle hold steady. -->
+  <div class="flex flex--col gap-sm">
+    <span class="presence-dot" data-presence="active" role="status" aria-label="Active, here now">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">active — here now (pulses)</span>
+    </span>
+    <span class="presence-dot" data-presence="away" role="status" aria-label="Away">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">away — stepped off</span>
+    </span>
+    <span class="presence-dot" data-presence="idle" role="status" aria-label="Idle">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">idle — quiet</span>
+    </span>
+  </div>
+
+  <!-- Multi-source: several participants on one surface, each its own hue.
+       The app sets --presence-dot-color per dot to override the state default;
+       cue-vox carries no override, so it falls back to the active colour. -->
+  <div class="flex items-center gap-lg">
+    <span class="presence-dot presence-dot--md" data-presence="active" style="--presence-dot-color: var(--info)">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">Nick</span>
+    </span>
+    <span class="presence-dot presence-dot--md" data-presence="active">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">cue-vox</span>
+    </span>
+    <span class="presence-dot presence-dot--md" data-presence="active" style="--presence-dot-color: var(--primary)">
+      <span class="presence-dot__inner"></span>
+      <span class="presence-dot__label">C2D2</span>
+    </span>
+  </div>
+
+  <!-- Prominent "you are here" marker at the large size. -->
+  <div class="flex items-center gap-sm">
+    <span class="presence-dot presence-dot--lg" data-presence="active" aria-label="You are here">
+      <span class="presence-dot__inner"></span>
+    </span>
+    <span class="text-secondary">large marker — <code>data-presence="active"</code></span>
+  </div>
+
+</div>

@@ -1,0 +1,96 @@
+/*
+ * Presence Dot
+ * One indicator for *who is here*, not where a process is. A small dot
+ * reports presence — active (here now), away (stepped off), idle (quiet) —
+ * and gently breathes while active so "here" reads as alive, not just lit.
+ *
+ * NOT state-dot. The distinction is deliberate:
+ *   .state-dot  answers "where is the running process?" — a pipeline phase
+ *               (recording / thinking / speaking) on one agent.
+ *   .presence-dot answers "who is on this surface?" — a participant's
+ *               availability (active / away / idle), many at once.
+ * They share a visual family (a glowing disc) but never the same class, the
+ * same data-attr, or the same keyframes. A status bar may carry both.
+ *
+ * Colour is driven by the semantic palette: active → --success (present),
+ * away → --warning (stepped away), idle → --state-idle (quiet). For a
+ * multi-source surface — several participants, each their own hue — the app
+ * sets --presence-dot-color per dot and the state colours step aside.
+ *
+ * Structure:
+ *   .presence-dot[data-presence]   — block; data-presence picks the colour
+ *     .presence-dot__inner         — the visible disc (fill + glow + motion)
+ *     .presence-dot__label         — optional inline label ("Nick · here")
+ *
+ * Behaviour (flipping data-presence, spawning dots per participant, setting
+ * --presence-dot-color) belongs to the app. This sheet owns structure,
+ * colour, and the motion vocabulary only.
+ */
+
+.presence-dot {
+  /* Default + colour resolution. data-presence sets --presence-dot-color;
+     everything downstream reads the one variable. A multi-source app can
+     also set --presence-dot-color inline to override per participant. */
+  --presence-dot-color: var(--state-idle, #6b7280);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs, 0.5rem);
+  vertical-align: middle;
+}
+
+.presence-dot__inner {
+  width: var(--presence-dot-size, 8px);
+  height: var(--presence-dot-size, 8px);
+  flex-shrink: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--presence-dot-color);
+  /* A soft halo keyed to the dot's own size — a hint at this scale, never a flare. */
+  box-shadow: 0 0 calc(var(--presence-dot-size, 8px) * 0.75)
+              color-mix(in srgb, var(--presence-dot-color) 50%, transparent);
+  transition: background-color var(--transition-base, 300ms),
+              box-shadow var(--transition-base, 300ms);
+}
+
+/* Size modifiers — a larger step for a prominent "you are here" marker. */
+.presence-dot--md .presence-dot__inner { --presence-dot-size: 12px; }
+.presence-dot--lg .presence-dot__inner { --presence-dot-size: 16px; }
+
+.presence-dot__label {
+  font-size: var(--font-size-base, 1rem);
+  color: var(--text-secondary, #888);
+  line-height: 1;
+}
+
+/* ---- Presence → colour. data-presence on the block sets one variable. ---- */
+.presence-dot[data-presence="active"] { --presence-dot-color: var(--success, #10b981); }
+.presence-dot[data-presence="away"]   { --presence-dot-color: var(--warning, #f59e0b); }
+.presence-dot[data-presence="idle"]   { --presence-dot-color: var(--state-idle, #6b7280); }
+
+/* ---- Motion vocabulary ----
+   Active is the only state that moves: a gentle presence-pulse, slow enough
+   to read as breathing. Away and idle hold steady — presence is settled, not
+   demanding attention. */
+.presence-dot[data-presence="active"] .presence-dot__inner {
+  animation: presence-dot-pulse 2s ease-in-out infinite;
+}
+.presence-dot[data-presence="away"] .presence-dot__inner,
+.presence-dot[data-presence="idle"] .presence-dot__inner {
+  animation: none;
+}
+
+/* Idle reads as present-but-dim — a touch of transparency, no glow pull. */
+.presence-dot[data-presence="idle"] .presence-dot__inner {
+  box-shadow: none;
+  opacity: var(--presence-dot-idle-opacity, 0.55);
+}
+
+@keyframes presence-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ---- Accessibility: hold the pulse; presence still reads by colour. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .presence-dot__inner { animation: none !important; }
+}

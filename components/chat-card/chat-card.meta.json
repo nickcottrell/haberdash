@@ -1,0 +1,5 @@
+{
+  "name": "Chat Card",
+  "description": "ELEVATE card for a single conversation turn — composes on the base card to add side alignment (user/assistant), a speaker + timestamp header with a live status-dot slot, TTS-speakable paragraphs with a spoken highlight, a hover-reveal mute/pin rail, an emoji reactions row, and a muted treatment",
+  "category": "Feedback"
+}

@@ -1,0 +1,74 @@
+<!--
+  Gallery — three in-content media layouts off one element vocabulary.
+  The app picks the layout modifier from the item count (1 → hero,
+  2 → compare, 3+ → strip) and opens the lightbox (dialog--gallery) on
+  item click. Markup only here; no JS.
+-->
+
+<!-- STRIP: 3+ thumbnails, horizontal snap-scroll. Items are real buttons. -->
+<figure class="gallery gallery--strip" data-gallery-id="shoot-01">
+  <div class="gallery__header">
+    <figcaption class="gallery__title">Spring campaign — contact sheet</figcaption>
+    <span class="text-secondary font-sm">8 images</span>
+  </div>
+
+  <div class="gallery__track" role="list">
+    <button class="gallery__item" data-index="0" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1015/240/160" alt="River bend from above" loading="lazy">
+      <span class="gallery__caption">River bend</span>
+    </button>
+
+    <!-- A video item: the play badge sits over the poster thumbnail. -->
+    <button class="gallery__item" data-index="1" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1016/240/160" alt="Trail flyover" loading="lazy">
+      <span class="gallery__badge" aria-hidden="true"></span>
+      <span class="gallery__caption">Trail flyover</span>
+    </button>
+
+    <!-- A video with no poster yet: the placeholder fill carries the badge. -->
+    <button class="gallery__item" data-index="2" role="listitem">
+      <div class="gallery__thumb gallery__thumb--video"></div>
+      <span class="gallery__badge" aria-hidden="true"></span>
+      <span class="gallery__caption">Timelapse</span>
+    </button>
+
+    <button class="gallery__item" data-index="3" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1018/240/160" alt="Forest canopy" loading="lazy">
+      <span class="gallery__caption">Canopy</span>
+    </button>
+
+    <!-- The app adds --error when an image fails; the void labels itself. -->
+    <button class="gallery__item gallery__item--error" data-index="4" role="listitem">
+      <img class="gallery__thumb" src="" alt="Image not found">
+    </button>
+  </div>
+
+  <p class="gallery__count">5 items</p>
+</figure>
+
+<!-- HERO: a single cover image, full width. Same elements, one item. -->
+<figure class="gallery gallery--hero" data-gallery-id="shoot-02">
+  <div class="gallery__header">
+    <figcaption class="gallery__title">Cover frame</figcaption>
+  </div>
+  <div class="gallery__track" role="list">
+    <button class="gallery__item" data-index="0" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1024/960/320" alt="Coastline at dawn" loading="lazy">
+    </button>
+  </div>
+</figure>
+
+<!-- COMPARE: two images, side by side. Track becomes a 2-up grid. -->
+<figure class="gallery gallery--compare" data-gallery-id="shoot-03">
+  <div class="gallery__header">
+    <figcaption class="gallery__title">Before / after</figcaption>
+  </div>
+  <div class="gallery__track" role="list">
+    <button class="gallery__item" data-index="0" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1039/480/320" alt="Before — ungraded" loading="lazy">
+    </button>
+    <button class="gallery__item" data-index="1" role="listitem">
+      <img class="gallery__thumb" src="https://picsum.photos/id/1040/480/320" alt="After — graded" loading="lazy">
+    </button>
+  </div>
+</figure>

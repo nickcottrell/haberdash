@@ -1,0 +1,31 @@
+<div class="flex flex--col gap-xl">
+
+  <!-- Hero dot: the centre-of-canvas indicator, one state at a time. -->
+  <div class="flex items-center gap-lg">
+    <div class="state-dot" data-state="thinking" role="status" aria-label="Thinking">
+      <div class="state-dot__inner"></div>
+      <div class="state-dot__particles"></div>
+    </div>
+    <span class="text-secondary">Hero dot — <code>data-state="thinking"</code>, particle layer ready</span>
+  </div>
+
+  <!-- Inline status role: the same component at --sm. -->
+  <div class="flex flex--col gap-sm">
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="idle"><span class="state-dot__inner"></span></span> idle</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="recording"><span class="state-dot__inner"></span></span> recording</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="transcribing"><span class="state-dot__inner"></span></span> transcribing</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="thinking"><span class="state-dot__inner"></span></span> thinking</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="speaking"><span class="state-dot__inner"></span></span> speaking</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="synthing"><span class="state-dot__inner"></span></span> synthing (pulses)</span>
+    <span class="flex items-center gap-sm"><span class="state-dot state-dot--sm" data-state="holding"><span class="state-dot__inner"></span></span> holding (pulses)</span>
+  </div>
+
+  <!-- Medium step, generic status states. -->
+  <div class="flex items-center gap-lg">
+    <span class="state-dot state-dot--md" data-state="loading"><span class="state-dot__inner"></span></span>
+    <span class="state-dot state-dot--md" data-state="ready"><span class="state-dot__inner"></span></span>
+    <span class="state-dot state-dot--md" data-state="error"><span class="state-dot__inner"></span></span>
+    <span class="text-secondary">loading · ready · error</span>
+  </div>
+
+</div>

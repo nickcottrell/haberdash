@@ -1,0 +1,350 @@
+/*
+ * Dialog / Lightbox
+ * One modal surface for the whole system. A backdrop plus a centred content
+ * panel — header (title + close), scrollable body, action footer. It is the
+ * keystone that replaces five hand-rolled modals: a plain dialog, a big
+ * yes/no decision, and a full-bleed media gallery are the same component
+ * wearing three modifiers.
+ *
+ * Every colour, space, radius, shadow and motion value is a token with a
+ * fallback, so the modal re-themes with Spectra for free and never hardcodes
+ * a surface colour. The sheet owns structure, presentation and a motion
+ * vocabulary only.
+ *
+ * Structure:
+ *   .dialog[open|data-open]              — block; the full-viewport layer
+ *     .dialog__backdrop                  — the dimmed, blurred scrim
+ *     .dialog__content                   — the panel (header/body/footer stack)
+ *       .dialog__header                  — title row
+ *         .dialog__title                 — the heading
+ *         .dialog__close                 — the dismiss button (× / aria-label)
+ *       .dialog__body                    — scrollable content region
+ *       .dialog__footer                  — right-aligned actions
+ *
+ * Variants (modifiers on .dialog):
+ *   .dialog--yes-no    — one big question + two 50/50 action buttons
+ *   .dialog--gallery   — full-bleed stage, prev/next nav, caption footer
+ *   .dialog--compact   — a narrow panel for short forms / confirmations
+ *
+ * Migration from maestro-js: the legacy classes map one-to-one, so a swap is
+ * mechanical, not a rewrite.
+ *   .lightbox          → .dialog
+ *   .lightbox__*       → .dialog__*
+ *   .yesno-lightbox    → .dialog.dialog--yes-no  (question = .dialog__question)
+ *   .gallery-lightbox  → .dialog.dialog--gallery (chrome = .dialog__content;
+ *                        stage/image/nav/counter/caption are __stage/__image/
+ *                        __nav/__counter/__caption)
+ *
+ * Behaviour — spawning the node, toggling visibility, moving the gallery index,
+ * trapping focus, locking body scroll — belongs to the app. The app shows the
+ * modal by adding [open] (on a <dialog>) or the data-open attribute, and locks
+ * the page by adding the .dialog-scroll-lock hook to <body>. This sheet owns
+ * structure, colour and the open/close motion only.
+ */
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 1000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg, 1.5rem);
+}
+
+/* Hidden by default; the app opens it via [open] (native <dialog>) or
+   [data-open]. Either hook flips display + runs the enter motion. */
+.dialog:not([open]):not([data-open="true"]) {
+  display: none;
+}
+
+.dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--dialog-backdrop, rgba(0, 0, 0, 0.6));
+  backdrop-filter: blur(var(--dialog-backdrop-blur, 4px));
+  -webkit-backdrop-filter: blur(var(--dialog-backdrop-blur, 4px));
+  animation: dialog-fade-in var(--transition-base, 300ms) both;
+}
+
+.dialog__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--dialog-width, 640px);
+  max-height: calc(100vh - var(--space-2xl, 3rem));
+  background: var(--surface, #1a1a1a);
+  border: var(--border-width-sm, 1px) solid var(--border, rgba(255, 255, 255, 0.1));
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-lg, 0 10px 20px rgba(0, 0, 0, 0.3));
+  overflow: hidden;
+  animation: dialog-rise var(--transition-base, 300ms) both;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm, 0.5rem);
+  flex-shrink: 0;
+  padding: var(--space-lg, 1.5rem) var(--space-xl, 2rem);
+  border-bottom: var(--border-width-sm, 1px) solid var(--border, rgba(255, 255, 255, 0.1));
+}
+
+.dialog__title {
+  margin: 0;
+  flex: 1;
+  font-size: var(--font-size-lg, 1.125rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: var(--line-height-tight, 1.25);
+  letter-spacing: var(--letter-spacing-tight, -0.01em);
+  color: var(--text-heading, var(--text, #fff));
+}
+
+.dialog__close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dialog-close-size, 2rem);
+  height: var(--dialog-close-size, 2rem);
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--text-secondary, #888);
+  font-size: var(--font-size-xl, 1.5rem);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--transition-fast, 150ms),
+              background-color var(--transition-fast, 150ms);
+}
+
+.dialog__close:hover {
+  color: var(--text, #fff);
+  background: color-mix(in srgb, var(--text, #fff) 8%, transparent);
+}
+
+/* Keyboard focus is explicit and visible; pointer focus stays quiet. */
+.dialog__close:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--primary, #3b82f6);
+  outline-offset: var(--border-width-md, 2px);
+}
+
+.dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-lg, 1.5rem) var(--space-xl, 2rem);
+  font-size: var(--font-size-base, 1rem);
+  line-height: var(--line-height-relaxed, 1.7);
+  color: var(--text, #fff);
+}
+
+.dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm, 0.5rem);
+  flex-shrink: 0;
+  padding: var(--space-md, 0.75rem) var(--space-xl, 2rem);
+  border-top: var(--border-width-sm, 1px) solid var(--border, rgba(255, 255, 255, 0.1));
+}
+
+/* ======================================================================
+   Variant: --compact — a narrow panel for short forms and confirmations.
+   ====================================================================== */
+.dialog--compact .dialog__content {
+  max-width: var(--dialog-width-compact, 420px);
+}
+
+/* ======================================================================
+   Variant: --yes-no — one big question with two 50/50 action buttons.
+   The decision is the whole modal: centred question, buttons that fill
+   the footer so either answer is a large, equal, hands-free target.
+   ====================================================================== */
+.dialog--yes-no .dialog__content {
+  max-width: var(--dialog-width-compact, 420px);
+  text-align: center;
+}
+
+/* The oversized prompt that stands in for a header title. */
+.dialog--yes-no .dialog__question {
+  margin: 0;
+  padding: var(--space-2xl, 3rem) var(--space-xl, 2rem) var(--space-lg, 1.5rem);
+  font-size: var(--font-size-xl, 1.5rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: var(--line-height-tight, 1.25);
+  color: var(--text-heading, var(--text, #fff));
+}
+
+/* Two equal targets, no right-alignment — a decision, not a toolbar. */
+.dialog--yes-no .dialog__footer {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: var(--space-md, 0.75rem);
+  padding: var(--space-xl, 2rem);
+  border-top: none;
+}
+
+.dialog--yes-no .dialog__footer > .btn {
+  flex: 1 1 0;
+  min-height: var(--dialog-action-height, 4.5rem);
+  font-size: var(--font-size-lg, 1.125rem);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+/* ======================================================================
+   Variant: --gallery — a full-bleed media viewer. The backdrop goes near
+   opaque, the panel fills the viewport, and the body becomes a stage with
+   prev/next nav and a quiet caption footer.
+   ====================================================================== */
+.dialog--gallery {
+  padding: 0;
+}
+
+.dialog--gallery .dialog__backdrop {
+  background: var(--dialog-backdrop-strong, rgba(0, 0, 0, 0.92));
+  backdrop-filter: blur(var(--dialog-backdrop-blur-strong, 8px));
+  -webkit-backdrop-filter: blur(var(--dialog-backdrop-blur-strong, 8px));
+}
+
+.dialog--gallery .dialog__content {
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100vh;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dialog--gallery .dialog__header {
+  border-bottom: none;
+  padding: var(--space-md, 0.75rem) var(--space-lg, 1.5rem);
+}
+
+/* A running count ("3 / 12") beside the title. */
+.dialog__counter {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #888);
+  white-space: nowrap;
+}
+
+/* The stage: the media sits centred and contained; nav rides its edges. */
+.dialog__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--space-2xl, 3rem);
+}
+
+.dialog__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-sm, 4px);
+}
+
+.dialog__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dialog-nav-size, 2.75rem);
+  height: var(--dialog-nav-size, 2.75rem);
+  border: var(--border-width-sm, 1px) solid var(--border, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-full, 9999px);
+  background: var(--dialog-nav-bg, rgba(0, 0, 0, 0.5));
+  color: var(--text, #fff);
+  font-size: var(--font-size-xl, 1.5rem);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast, 150ms),
+              border-color var(--transition-fast, 150ms);
+}
+
+.dialog__nav:hover {
+  background: color-mix(in srgb, var(--text, #fff) 12%, transparent);
+  border-color: color-mix(in srgb, var(--text, #fff) 30%, transparent);
+}
+
+.dialog__nav:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--primary, #3b82f6);
+  outline-offset: var(--border-width-md, 2px);
+}
+
+.dialog__nav--prev { left: var(--space-md, 0.75rem); }
+.dialog__nav--next { right: var(--space-md, 0.75rem); }
+
+/* The gallery footer is a centred caption, not a right-aligned toolbar. */
+.dialog--gallery .dialog__footer {
+  justify-content: center;
+  text-align: center;
+  border-top: none;
+  padding: var(--space-sm, 0.5rem) var(--space-lg, 1.5rem) var(--space-md, 0.75rem);
+}
+
+.dialog__caption {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #888);
+}
+
+/* ======================================================================
+   Motion vocabulary. The backdrop fades, the panel rises into place.
+   ====================================================================== */
+@keyframes dialog-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes dialog-rise {
+  from { opacity: 0; transform: translateY(var(--dialog-rise-from, 1rem)) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ======================================================================
+   Responsive: on small viewports a default dialog goes full-screen so the
+   content and its footer are reachable (gallery already fills the screen).
+   ====================================================================== */
+@media (max-width: 640px) {
+  .dialog:not(.dialog--yes-no):not(.dialog--gallery) {
+    padding: 0;
+  }
+
+  .dialog:not(.dialog--yes-no):not(.dialog--gallery) .dialog__content {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+
+  /* Keep the footer clear of the home indicator on notched phones. */
+  .dialog:not(.dialog--gallery) .dialog__footer {
+    padding-bottom: calc(var(--space-md, 0.75rem) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ======================================================================
+   Accessibility: kill the enter motion; show the modal instantly.
+   ====================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .dialog__backdrop,
+  .dialog__content {
+    animation: none;
+  }
+}

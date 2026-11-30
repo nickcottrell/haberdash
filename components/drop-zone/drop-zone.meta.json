@@ -1,0 +1,5 @@
+{
+  "name": "Drop Zone",
+  "description": "Full-viewport drag-and-drop capture overlay — a dimmed, dashed-framed curtain with a centred prompt that the app reveals on dragenter via the --active modifier. Distinct from the inline upload picker.",
+  "category": "Overlay"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "State Dot",
+  "description": "Live-process status indicator — one dot reports where a running agent is (idle, recording, thinking, speaking, holding) at any size, with pulse/breathe motion and an audio particle emitter",
+  "category": "Feedback"
+}

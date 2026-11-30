@@ -1,0 +1,5 @@
+{
+  "name": "Dialog / Lightbox",
+  "description": "One modal surface for the whole system — backdrop + content panel with header, scrollable body and action footer. Three variants: yes/no (two 50/50 action buttons), gallery (full-bleed stage with prev/next and caption), and compact. Backdrop blur, focus-visible close, rise/fade motion. Legacy .lightbox markup migrates class-for-class.",
+  "category": "Overlay"
+}

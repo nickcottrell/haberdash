@@ -1,0 +1,235 @@
+/*
+ * Chat Card
+ * A single conversation message, built on the base card vocabulary. One card is
+ * one turn: a user turn aligns left, an assistant turn aligns right, both share
+ * a header (speaker + timestamp), a speakable body, and an actions/reactions rail.
+ *
+ * This is the ELEVATE card for conversation — it does NOT restyle .card; it
+ * composes alongside it. Put both classes on the element:
+ *   <article class="card chat-card chat-card--assistant">
+ *
+ * Alignment, mute state, and the "speaking" highlight are all driven by the app
+ * (adding a modifier class / toggling .is-speaking). This sheet owns structure,
+ * presentation, and the motion vocabulary only — zero JavaScript.
+ *
+ * Structure:
+ *   .chat-card .chat-card--user | --assistant   — block; modifier picks the side
+ *     .chat-card__header                        — speaker row (name + timestamp + status dot)
+ *       .chat-card__timestamp                   — relative/absolute time, muted
+ *     .chat-card__body                          — the message
+ *       .tts-speakable                          — one paragraph; hover + .is-speaking highlight
+ *     .chat-card__actions                       — mute / pin rail (opacity-reveal on hover)
+ *       .chat-card__action                      — one <button>
+ *     .chat-card__reactions                     — emoji reaction row
+ *       .chat-card__reaction                    — one <button>
+ *   .chat-card--muted                           — dimmed, de-emphasised turn
+ *
+ * Hooks the app drives:
+ *   - .chat-card--user / --assistant   alignment (set once at build)
+ *   - .chat-card--muted                mute treatment (toggled by the mute button)
+ *   - .tts-speakable.is-speaking       the paragraph currently being spoken
+ *   - a composed state-dot (state-dot state-dot--sm) may sit in the header slot
+ */
+
+.chat-card {
+  /* The turn claims most of the column but never the full width, so the
+     opposite side reads as "the other speaker". One variable, two alignments. */
+  width: var(--chat-card-width, 80%);
+  max-width: var(--chat-card-width, 80%);
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* ---- Alignment. The modifier picks the side; margin does the work. ---- */
+.chat-card--user      { margin-right: auto; margin-left: 0; }
+.chat-card--assistant { margin-left: auto;  margin-right: 0; }
+
+/* ---- Header: speaker, time, and an optional live status dot. ---- */
+/* The base .card__header has a divider + big padding meant for document cards;
+   a chat header is a quiet one-liner, so we override to a tight flex row. */
+.chat-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm, 0.5rem);
+  padding: var(--space-sm, 0.5rem) var(--space-lg, 1rem);
+  border-bottom: 0;
+}
+
+.chat-card__speaker {
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--text-secondary, #666);
+  margin: 0;
+}
+
+/* Timestamp sits to the far side of the header and stays out of the way. */
+.chat-card__timestamp {
+  margin-left: auto;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #888);
+  opacity: 0.65;
+}
+
+/* ---- Body: markdown prose inherits Haberdash typography. ---- */
+.chat-card__body {
+  padding: var(--space-md, 0.75rem) var(--space-lg, 1rem) var(--space-lg, 1rem);
+  line-height: var(--line-height-normal, 1.5);
+}
+
+/* Paragraph-level TTS. Each speakable block is its own click target; hover
+   previews it, and .is-speaking (app-driven) marks the one being read now. */
+.tts-speakable {
+  cursor: pointer;
+  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-xs, 0.25rem) var(--space-sm, 0.5rem);
+  /* Pull the hit area out to the body edge so the padding reads as hover,
+     not indent. */
+  margin-left: calc(-1 * var(--space-sm, 0.5rem));
+  margin-right: calc(-1 * var(--space-sm, 0.5rem));
+  transition: background-color var(--transition-fast, 150ms);
+}
+
+.tts-speakable:hover {
+  background: var(--surface-hover,
+    color-mix(in srgb, var(--text, #000) 6%, transparent));
+}
+
+/* The spoken paragraph: a calmer, longer settle so the highlight tracks the
+   voice rather than a pointer. Two hooks, one treatment: .is-speaking is this
+   component's name; .tts-speaking is the pre-existing app convention (cue-vox
+   toggles it), so an existing surface migrates by swapping classes without
+   losing its spoken highlight. */
+.tts-speakable.is-speaking,
+.tts-speakable.tts-speaking {
+  background: var(--surface-active,
+    color-mix(in srgb, var(--primary, #4f46e5) 14%, transparent));
+  transition: background-color var(--transition-slow, 600ms);
+}
+
+/* ---- Actions rail: mute / pin. Hidden until the turn is hovered. ---- */
+.chat-card__actions {
+  list-style: none;
+  display: flex;
+  gap: var(--space-2xs, 0.125rem);
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: var(--space-xs, 0.25rem);
+  right: var(--space-xs, 0.25rem);
+  opacity: 0;
+  transition: opacity var(--transition-fast, 150ms);
+}
+
+/* Reveal the rail on hover or focus-within (keyboard reaches it too). */
+.chat-card:hover .chat-card__actions,
+.chat-card__actions:focus-within {
+  opacity: 1;
+}
+
+.chat-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: var(--border-width-sm, 1px) solid var(--border, #d4d4d4);
+  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-2xs, 0.125rem) var(--space-xs, 0.25rem);
+  color: var(--text-secondary, #888);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--transition-fast, 150ms),
+              transform var(--transition-fast, 150ms),
+              color var(--transition-fast, 150ms);
+}
+
+.chat-card__action:hover  { opacity: 1; transform: scale(1.15); color: var(--text, #000); }
+.chat-card__action:active { transform: scale(0.92); }
+
+/* A toggled action (mute/pin ON) stays lit so state reads without hover. */
+.chat-card__action[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--primary, #4f46e5);
+  border-color: var(--primary, #4f46e5);
+}
+
+/* ---- Reactions row. Emoji responses, trailing the body. ---- */
+.chat-card__reactions {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs, 0.25rem);
+  margin: var(--space-sm, 0.5rem) var(--space-lg, 1rem) var(--space-md, 0.75rem);
+  padding: 0;
+}
+
+/* User turns are right-aligned, so their reaction row trails to the left. */
+.chat-card--user .chat-card__reactions { justify-content: flex-start; }
+.chat-card--assistant .chat-card__reactions { justify-content: flex-end; }
+
+.chat-card__reaction {
+  background: none;
+  border: var(--border-width-sm, 1px) solid var(--border, #d4d4d4);
+  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-2xs, 0.125rem) var(--space-xs, 0.25rem);
+  font-size: var(--font-size-base, 1rem);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity var(--transition-fast, 150ms),
+              transform var(--transition-fast, 150ms);
+}
+
+.chat-card__reaction:hover  { opacity: 1; transform: scale(1.2); }
+.chat-card__reaction:active { transform: scale(0.9); }
+
+/* A reaction the user has already given reads as selected. */
+.chat-card__reaction[aria-pressed="true"] {
+  opacity: 1;
+  border-color: var(--primary, #4f46e5);
+  background: color-mix(in srgb, var(--primary, #4f46e5) 12%, transparent);
+}
+
+/* ---- Muted turn: a dimmed, slightly shrunk echo of a de-emphasised turn
+   (the same treatment pulled history gets). ---- */
+.chat-card--muted {
+  opacity: 0.55;
+}
+
+.chat-card--muted .chat-card__body {
+  font-size: 0.92em;
+}
+
+/* ---- Arrival motion: a new turn settles in from its own side. The app adds
+   .chat-card--enter when it appends the node; the class may stay on — the
+   animation runs once. ---- */
+.chat-card--enter {
+  animation: chat-card-arrive var(--transition-base, 300ms) both;
+}
+.chat-card--user.chat-card--enter      { animation-name: chat-card-arrive-left; }
+.chat-card--assistant.chat-card--enter { animation-name: chat-card-arrive-right; }
+
+@keyframes chat-card-arrive {
+  from { opacity: 0; transform: translateY(var(--space-xs, 0.25rem)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes chat-card-arrive-left {
+  from { opacity: 0; transform: translateX(calc(-1 * var(--space-sm, 0.5rem))); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes chat-card-arrive-right {
+  from { opacity: 0; transform: translateX(var(--space-sm, 0.5rem)); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ---- Accessibility: the rail stays reachable, but nothing animates and the
+   speaking highlight snaps instead of fading. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .chat-card--enter { animation: none; }
+  .tts-speakable,
+  .tts-speakable.is-speaking,
+  .tts-speakable.tts-speaking,
+  .chat-card__actions,
+  .chat-card__action,
+  .chat-card__reaction { transition: none; }
+}

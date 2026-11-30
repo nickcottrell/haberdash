@@ -1,0 +1,83 @@
+/*
+ * Drop Zone
+ * A full-viewport drag-and-drop capture overlay. When a drag enters the
+ * window, the app reveals this sheet: it dims everything, paints a dashed
+ * frame from edge to edge, and centres a single prompt. Release to drop,
+ * leave to dismiss. It is the WHOLE-WINDOW target — distinct from the inline
+ * .upload component (a card-sized picker), which stays as-is.
+ *
+ * Hidden by default; the app opts it in with the --active modifier on a real
+ * dragenter, so a mis-fire never leaves a dead curtain over the page. The
+ * curtain itself is pointer-events: none so it can sit above the app without
+ * stealing clicks; the app's own dragover/drop handlers live on the surface
+ * underneath (or on this block, re-enabled when active).
+ *
+ * Colour is driven by the semantic palette — the dashed frame reads as
+ * --primary (the invited action), the dim is a token-mixed scrim — so it
+ * re-themes with Spectra and never hardcodes a curtain colour.
+ *
+ * Structure:
+ *   .drop-zone[.drop-zone--active]   — block; the app toggles --active
+ *     .drop-zone__label              — the centred prompt ("Drop to view")
+ *
+ * Behaviour (listening for dragenter/leave/drop, toggling --active, reading
+ * the dropped files) belongs to the app. This sheet owns structure,
+ * presentation, and the fade/lift motion only.
+ */
+
+.drop-zone {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay, 9999);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2xl, 3rem);
+
+  /* A token-mixed scrim rather than a bare black — re-themes with the palette. */
+  background: color-mix(in srgb, var(--background, #000) 28%, transparent);
+  -webkit-backdrop-filter: blur(var(--drop-zone-blur, 2px));
+  backdrop-filter: blur(var(--drop-zone-blur, 2px));
+
+  /* The invited frame: dashed, edge-inset, in the primary accent. */
+  border: var(--border-width-lg, 3px) dashed
+          color-mix(in srgb, var(--primary, #3b82f6) 70%, transparent);
+  border-radius: var(--radius-md, 8px);
+
+  /* Hidden until the app opts in; the curtain never steals pointer events. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--transition-fast, 150ms) ease,
+              visibility var(--transition-fast, 150ms) ease;
+}
+
+/* ---- Active: the app sets this on a real dragenter. ---- */
+.drop-zone--active {
+  opacity: 1;
+  visibility: visible;
+  /* Re-enabled so the block can carry the drop handler if the app wants it. */
+  pointer-events: auto;
+  animation: drop-zone-enter var(--transition-fast, 150ms) ease;
+}
+
+.drop-zone__label {
+  font-size: var(--font-size-lg, 1.25rem);
+  letter-spacing: var(--letter-spacing-wide, 0.05em);
+  color: var(--text-secondary, rgba(255, 255, 255, 0.6));
+  text-align: center;
+  user-select: none;
+}
+
+/* The label lifts a hair as the curtain fades in — a light "catch" gesture. */
+@keyframes drop-zone-enter {
+  from { opacity: 0; transform: scale(0.995); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ---- Accessibility: no fade/lift, just the state change. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .drop-zone { transition: none; }
+  .drop-zone--active { animation: none; }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Token Chip",
+  "description": "A pinned thermal-token thumbnail card — a type-coloured dot, label, value, and live decay countdown, with a frosted backdrop and hover lift; colour resolves from the state/semantic palette by data-type",
+  "category": "Feedback"
+}

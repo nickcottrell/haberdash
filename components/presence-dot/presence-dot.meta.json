@@ -1,0 +1,5 @@
+{
+  "name": "Presence Dot",
+  "description": "Presence indicator — a small dot reports who is on a surface (active / away / idle), gently pulsing while active, with a --presence-dot-color override for multi-source surfaces. Distinct from state-dot, which reports pipeline phase.",
+  "category": "Feedback"
+}

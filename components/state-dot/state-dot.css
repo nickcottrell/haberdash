@@ -1,0 +1,126 @@
+/*
+ * State Dot
+ * One status indicator for a live process. A single dot reports where a
+ * running agent is — idle, recording, transcribing, thinking, speaking,
+ * synthing, holding — plus generic loading / ready / error.
+ *
+ * It is the whole family: the hero dot at the centre of a canvas and the
+ * 12px dot inline in a status bar are the same component at two sizes.
+ * Colour is driven entirely by the --state-* token palette (tokens.css §8b),
+ * so it re-themes with Spectra and never hardcodes a pipeline colour.
+ *
+ * Structure:
+ *   .state-dot[data-state]        — block; data-state picks the colour
+ *     .state-dot__inner           — the visible disc (fill + glow + motion)
+ *     .state-dot__particles       — optional emitter; JS spawns .p while audio sounds
+ *
+ * Behaviour (recording toggle, particle spawning, live breathing) belongs to
+ * the app: it sets data-state and adds .state-dot--breathe / .p nodes. This
+ * sheet owns structure, colour, and the motion vocabulary only.
+ */
+
+.state-dot {
+  /* Default state + colour resolution. data-state overrides --state-dot-color;
+     everything downstream reads the one variable. */
+  --state-dot-color: var(--state-idle, #6b7280);
+
+  position: relative;
+  width: var(--state-dot-size, 100px);
+  height: var(--state-dot-size, 100px);
+  flex-shrink: 0;
+  border-radius: var(--radius-full, 9999px);
+}
+
+/* Size modifiers — the inline status role and a medium step. */
+.state-dot--sm { width: var(--state-dot-size-sm, 12px); height: var(--state-dot-size-sm, 12px); }
+.state-dot--md { width: var(--state-dot-size-md, 44px); height: var(--state-dot-size-md, 44px); }
+
+.state-dot__inner {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--state-dot-color);
+  /* Glow scales with the dot: a hairline at --sm, a halo at the hero size. */
+  box-shadow: 0 0 calc(var(--state-dot-size, 100px) * 0.12)
+              color-mix(in srgb, var(--state-dot-color) 55%, transparent);
+  transition: background-color var(--transition-base, 300ms),
+              box-shadow var(--transition-base, 300ms),
+              transform var(--transition-base, 300ms);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Idle reads as present-but-quiet: a soft ring, no glow. */
+.state-dot[data-state="idle"] .state-dot__inner {
+  box-shadow: inset 0 0 0 var(--border-width-md, 2px)
+              color-mix(in srgb, var(--state-dot-color) 55%, white);
+}
+
+/* ---- State → colour. data-state on the block sets one variable. ---- */
+.state-dot[data-state="idle"]         { --state-dot-color: var(--state-idle, #6b7280); }
+.state-dot[data-state="recording"]    { --state-dot-color: var(--state-recording, #ef4444); }
+.state-dot[data-state="transcribing"] { --state-dot-color: var(--state-transcribing, #f59e0b); }
+.state-dot[data-state="thinking"]     { --state-dot-color: var(--state-thinking, #3b82f6); }
+.state-dot[data-state="speaking"]     { --state-dot-color: var(--state-speaking, #10b981); }
+.state-dot[data-state="synthing"]     { --state-dot-color: var(--state-synthing, #17c3c3); }
+.state-dot[data-state="holding"]      { --state-dot-color: var(--state-holding, #d0a85a); }
+.state-dot[data-state="loading"]      { --state-dot-color: var(--state-loading, #f59e0b); }
+.state-dot[data-state="ready"]        { --state-dot-color: var(--state-ready, #10b981); }
+.state-dot[data-state="error"]        { --state-dot-color: var(--state-error, #ef4444); }
+
+/* ---- Motion vocabulary. Phases that are "working" pulse; loading too. ---- */
+.state-dot[data-state="synthing"] .state-dot__inner { animation: state-dot-pulse 1s ease-in-out infinite; }
+.state-dot[data-state="holding"]  .state-dot__inner { animation: state-dot-pulse 0.7s ease-in-out infinite; }
+.state-dot[data-state="loading"]  .state-dot__inner { animation: state-dot-pulse 1.2s ease-in-out infinite; }
+
+/* Breathing — opt-in (e.g. a hands-free "live" session). App toggles the class. */
+.state-dot--breathe .state-dot__inner {
+  animation: state-dot-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes state-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+@keyframes state-dot-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* ---- Particle emitter ----
+   An emitter tied to the audio, not a spinner: while a clip sounds, the app
+   appends .p nodes. Each animates ONCE and removes itself, so silence just
+   stops spawning new ones — the dots in flight never freeze. The app
+   randomizes each dot's angle (--a), reach (--reach), size (--sz),
+   duration (--dur) and peak opacity (--op). */
+.state-dot__particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.state-dot__particles .p {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--sz, 5px);
+  height: var(--sz, 5px);
+  margin: calc(var(--sz, 5px) / -2) 0 0 calc(var(--sz, 5px) / -2);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--state-dot-color);
+  filter: blur(0.6px);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: state-dot-particle var(--dur, 1.4s) ease-out forwards;
+}
+@keyframes state-dot-particle {
+  0%   { opacity: 0; transform: rotate(var(--a, 0deg)) translateX(38px) scale(0.3); }
+  18%  { opacity: var(--op, 0.7); }
+  100% { opacity: 0; transform: rotate(var(--a, 0deg)) translateX(var(--reach, 78px)) scale(1); }
+}
+
+/* ---- Accessibility: no pulsing, breathing, or particles. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .state-dot__inner { animation: none !important; }
+  .state-dot__particles { display: none; }
+}

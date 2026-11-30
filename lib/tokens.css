@@ -107,6 +107,27 @@
   --info: hsl(200, 70%, 55%);
 
   /* ==================================== */
+  /* 8b. PIPELINE / STATUS STATES */
+  /* ==================================== */
+  /* A live-process palette: the phases a running agent moves through, plus
+     generic status. Derived from the semantic feedback colors so a theme
+     (or Spectra) only has to re-point --success/--warning/--error/--info and
+     the whole pipeline re-themes with it. Idle keys off the live hue so it
+     reads as "present but quiet", not dead grey. Synthing/holding are their
+     own hues — the two phases with no semantic equivalent. */
+  --state-idle:        hsl(var(--d1_h), 8%, 48%);
+  --state-recording:   var(--error);
+  --state-transcribing: var(--warning);
+  --state-thinking:    var(--info);
+  --state-speaking:    var(--success);
+  --state-synthing:    hsl(182, 78%, 43%);
+  --state-holding:     hsl(40, 55%, 58%);
+  /* Generic status (non-pipeline surfaces) */
+  --state-loading:     var(--warning);
+  --state-ready:       var(--success);
+  --state-error:       var(--error);
+
+  /* ==================================== */
   /* 9. COMPONENT INFRASTRUCTURE — Required by component API */
   /* ==================================== */
   /* Form controls */
@@ -118,6 +139,11 @@
   --toggle-thumb-offset: 2px;
   --slider-track-height: 8px;
   --slider-thumb-size: 18px;
+  /* State dot — one indicator, three sizes. --sm is the inline status role
+     (what used to be a separate 12px dot); default is the hero dot. */
+  --state-dot-size: 100px;
+  --state-dot-size-sm: 12px;
+  --state-dot-size-md: 44px;
 
   /* Loading indicators */
   --spinner-size: 2rem;

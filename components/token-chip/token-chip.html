@@ -1,0 +1,44 @@
+<div class="flex flex--col gap-sm">
+
+  <!-- A pinned token: type dot + label/value + a live decay countdown.
+       data-type picks the dot colour; the app ticks the __ttl text. -->
+  <article class="token-chip" data-type="scalar" data-token-id="ctx_urgency_123">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Urgency</p>
+      <p class="token-chip__value">high</p>
+      <p class="token-chip__ttl">cools in 42m — tap to renew</p>
+    </div>
+  </article>
+
+  <!-- A yes/no response. No value line needed — label carries it. -->
+  <article class="token-chip" data-type="yes_no" data-token-id="ctx_deploy_ok">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Deploy approved</p>
+      <p class="token-chip__ttl">cools in 8m</p>
+    </div>
+  </article>
+
+  <!-- A gallery token with the optional view action. -->
+  <article class="token-chip" data-type="gallery" data-token-id="ctx_gallery_7">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Render set</p>
+      <p class="token-chip__value">4 images</p>
+      <p class="token-chip__ttl">cools in 1h 12m</p>
+      <button type="button" class="token-chip__view">View in chat</button>
+    </div>
+  </article>
+
+  <!-- Long text that must truncate, not wrap. -->
+  <article class="token-chip" data-type="text" data-token-id="ctx_note_long">
+    <span class="token-chip__dot"></span>
+    <div class="token-chip__info">
+      <p class="token-chip__label">Note</p>
+      <p class="token-chip__value">a value far too long for one chip and so it ellipsises</p>
+      <p class="token-chip__ttl">cools in 20m</p>
+    </div>
+  </article>
+
+</div>

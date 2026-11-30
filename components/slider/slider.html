@@ -1,48 +1,62 @@
+<!-- Base: heading row with a live value badge -->
 <div class="slider">
   <div class="slider__label">
-    <span>Volume Control</span>
-    <span class="font-bold">75</span>
+    <label for="volume-slider">Volume</label>
+    <span class="slider__value">75</span>
   </div>
-  <input
-    type="range"
-    id="volume-slider"
-    class="slider__input"
-    min="0"
-    max="100"
-    value="75"
-  >
+  <div class="slider__track">
+    <input type="range" id="volume-slider" class="slider__input" min="0" max="100" value="75">
+  </div>
 </div>
 
+<!-- Labelled: low/high end captions under the track -->
 <div class="slider">
   <div class="slider__label">
-    <span>Brightness</span>
-    <span class="font-bold">50</span>
+    <label for="brightness-slider">Brightness</label>
+    <span class="slider__value">50</span>
   </div>
-  <input
-    type="range"
-    id="brightness-slider"
-    class="slider__input"
-    min="0"
-    max="100"
-    value="50"
-  >
+  <div class="slider__track">
+    <input type="range" id="brightness-slider" class="slider__input" min="0" max="100" value="50">
+  </div>
   <div class="slider__labels">
-    <span>Low</span>
-    <span>High</span>
+    <span class="slider__end slider__end--low">Dim</span>
+    <span class="slider__end slider__end--high">Bright</span>
   </div>
 </div>
 
+<!-- Inline: label, track, and value on one row (the "comfort" shape) -->
+<div class="slider slider--inline">
+  <label for="comfort-slider" class="text-secondary font-sm">Aa</label>
+  <input type="range" id="comfort-slider" class="slider__input" min="0" max="100" value="60">
+  <span class="slider__value">60</span>
+</div>
+
+<!-- Log scale: data-scale tells the app how to map ticks; CSS only marks it -->
 <div class="slider">
   <div class="slider__label">
-    <span>Temperature</span>
-    <span class="font-bold">20°C</span>
+    <label for="freq-slider">Frequency</label>
+    <span class="slider__value">1&#8201;kHz</span>
   </div>
-  <input
-    type="range"
-    id="temp-slider"
-    class="slider__input"
-    min="-10"
-    max="40"
-    value="20"
-  >
+  <div class="slider__track">
+    <input type="range" id="freq-slider" class="slider__input" min="20" max="20000" value="1000" data-scale="log">
+  </div>
+  <div class="slider__labels">
+    <span class="slider__end slider__end--low">20&#8201;Hz</span>
+    <span class="slider__end slider__end--high">20&#8201;kHz</span>
+  </div>
+</div>
+
+<!-- Vertical: the aperture dial. Low value sits at the bottom. The app sets
+     --slider-thumb-color per value to drive a VRGB hue ramp. -->
+<div class="flex gap-2xl items-start">
+  <div class="slider slider--vertical">
+    <span class="slider__value">80</span>
+    <div class="slider__track">
+      <input type="range" id="aperture-slider" class="slider__input" min="0" max="100" value="80">
+    </div>
+    <div class="slider__labels">
+      <span class="slider__end slider__end--low">Brief</span>
+      <span class="slider__end slider__end--high">Reflective</span>
+    </div>
+  </div>
 </div>

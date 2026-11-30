@@ -1,0 +1,38 @@
+<p class="mb-md text-secondary">A floating action menu anchored to a trigger. The app positions the panel and wires the close button and item clicks — this sheet owns the panel, header, and the open motion. Compose it on top of <code>.list-card</code>.</p>
+
+<div class="list-card menu" role="menu" aria-label="What would you like to do?">
+  <header class="list-card__header menu__header">
+    <h3 class="list-card__title menu__title">What would you like to do?</h3>
+    <button class="menu__close" type="button" aria-label="Close">&times;</button>
+  </header>
+  <ul class="list-card__list menu__list">
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">🎙️</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Start a voice note</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Record and transcribe on the spot</span>
+      </span>
+    </li>
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">📌</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Pin the current settings</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Hold this state for the next turn</span>
+      </span>
+    </li>
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">📸</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Push a take</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Capture the surface as a citable edition</span>
+      </span>
+    </li>
+    <li class="list-card__item menu__item" role="menuitem" tabindex="0">
+      <span class="menu__icon" aria-hidden="true">🧹</span>
+      <span class="list-card__item-content">
+        <strong class="list-card__item-title menu__item-title">Clear the screen</strong>
+        <span class="list-card__item-subtitle menu__item-subtitle">Sweep the view — your memory stays</span>
+      </span>
+    </li>
+  </ul>
+</div>

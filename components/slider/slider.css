@@ -1,12 +1,49 @@
 /*
- * Slider Component
- * Range input controls
+ * Slider
+ * A range input and everything that frames it — a heading row, end labels,
+ * and a live value badge. One component covers the three shapes maestro grew
+ * organically: the plain labelled slider, the corner "comfort" slider, and
+ * the vertical "aperture" dial. They differ only by modifier, never by block.
+ *
+ * The thumb takes its colour from --slider-thumb-color so an app driving a
+ * VRGB hue ramp can tint it per value (e.g. cold → warm as the value climbs)
+ * without touching this sheet. Default resolves to --primary, so re-theming
+ * is free and the hook is purely opt-in.
+ *
+ * Structure:
+ *   .slider                         — block; margin + layout owner
+ *     .slider__label                — heading row (title left, value right)
+ *       .slider__value              — the live number badge (tabular-nums)
+ *     .slider__track                — positioning context for the input
+ *     .slider__input[type=range]    — the native control (thumb reads the hue)
+ *     .slider__labels               — low/high end-label row
+ *       .slider__end--low           — left/bottom end caption
+ *       .slider__end--high          — right/top end caption
+ *
+ * Modifiers:
+ *   .slider--vertical               — writing-mode vertical; low value at bottom
+ *   .slider--inline                 — label + input + value on one flex row
+ *
+ * Hooks the app drives:
+ *   --slider-thumb-color            — set per value for a VRGB hue ramp
+ *   data-scale="log|linear"         — declares the value scale for the app;
+ *                                     CSS cannot compute the mapping, so this
+ *                                     is a structural marker only, never styling
+ *
+ * Behaviour (reading the value, moving the thumb, recolouring per tick, mapping
+ * a log vs linear scale) is the app's job. This sheet owns structure,
+ * presentation, and a small motion vocabulary only.
  */
 
 .slider {
+  /* One variable feeds every thumb below; data has no reason to know the
+     vendor-prefix zoo. App overrides it per value for the VRGB ramp. */
+  --slider-thumb-color: var(--slider-thumb-color-base, var(--primary, #3b82f6));
+
   margin-bottom: var(--space-lg, 1rem);
 }
 
+/* Heading row — title on the left, value badge on the right. */
 .slider__label {
   display: flex;
   justify-content: space-between;
@@ -16,6 +53,7 @@
   color: var(--text-heading, #000);
 }
 
+/* Positioning context — lets the app overlay a fill or tick marks later. */
 .slider__track {
   position: relative;
 }
@@ -29,38 +67,56 @@
   -webkit-appearance: none;
   appearance: none;
   cursor: pointer;
+  transition: opacity var(--transition-fast, 150ms ease);
 }
 
+/* ---- Thumb. Both engines read the one --slider-thumb-color variable. ---- */
 .slider__input::-webkit-slider-thumb {
   -webkit-appearance: none;
+  appearance: none;
   width: var(--slider-thumb-size, 18px);
   height: var(--slider-thumb-size, 18px);
   border-radius: var(--radius-full, 9999px);
-  background: var(--primary, #3b82f6);
+  background: var(--slider-thumb-color, var(--primary, #3b82f6));
   cursor: pointer;
   box-shadow: var(--shadow-sm, 0 1px 2px rgba(0,0,0,0.05));
-  transition: transform var(--transition-fast, 150ms ease);
+  transition: transform var(--transition-fast, 150ms ease),
+              background-color var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
 }
 
 .slider__input::-webkit-slider-thumb:hover {
   transform: scale(1.1);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
 }
 
 .slider__input::-moz-range-thumb {
   width: var(--slider-thumb-size, 18px);
   height: var(--slider-thumb-size, 18px);
   border-radius: var(--radius-full, 9999px);
-  background: var(--primary, #3b82f6);
+  background: var(--slider-thumb-color, var(--primary, #3b82f6));
   cursor: pointer;
   border: none;
   box-shadow: var(--shadow-sm, 0 1px 2px rgba(0,0,0,0.05));
-  transition: transform var(--transition-fast, 150ms ease);
+  transition: transform var(--transition-fast, 150ms ease),
+              background-color var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
 }
 
 .slider__input::-moz-range-thumb:hover {
   transform: scale(1.1);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0,0,0,0.1));
 }
 
+/* Disabled — dim and inert, via class (app-toggled) or the native attribute. */
+.slider__input:disabled,
+.slider__input--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ---- End labels. Low sits left/bottom, high sits right/top. ---- */
 .slider__labels {
   display: flex;
   justify-content: space-between;
@@ -69,9 +125,69 @@
   color: var(--text-secondary, #666);
 }
 
+.slider__end--low  { text-align: left; }
+.slider__end--high { text-align: right; }
+
+/* ---- Value badge. Tabular figures keep the number from reflowing as it
+       counts — the width is reserved for the widest digit. ---- */
+.slider__value {
+  min-width: var(--slider-value-width, 3rem);
+  text-align: center;
+  font-weight: var(--font-weight-bold, 700);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-heading, #000);
+  padding: var(--space-2xs, 0.25rem) var(--space-xs, 0.5rem);
+  background: var(--surface-secondary, color-mix(in srgb, var(--border, #e0e0e0) 40%, transparent));
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* The legacy block-level output — kept so existing markup never breaks. */
 .slider__output {
   display: block;
   margin-top: var(--space-sm, 0.5rem);
   font-weight: var(--font-weight-medium, 500);
   color: var(--text-heading, #000);
+}
+
+/* ---- Inline shape (the "comfort" slider): one flex row, no heading. ---- */
+.slider--inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm, 0.5rem);
+  margin-bottom: 0;
+}
+.slider--inline .slider__input { flex: 1; }
+.slider--inline .slider__labels { margin-top: 0; }
+
+/* ---- Vertical shape (the "aperture" dial) ----
+   writing-mode stands the range up; the rtl flow puts the low value at the
+   BOTTOM, the high value at the top — the intuitive reading for a dial. */
+.slider--vertical {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  height: var(--slider-vertical-height, 240px);
+  margin-bottom: 0;
+}
+.slider--vertical .slider__input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: var(--slider-track-height, 6px);
+  height: 100%;
+  flex: 1;
+}
+/* Stack the end labels and give the whole column the quiet caption colour. */
+.slider--vertical .slider__labels {
+  flex-direction: column-reverse;
+  align-items: center;
+  margin-top: 0;
+}
+
+/* ---- Accessibility: the hover scale is non-essential flourish. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .slider__input { transition: none !important; }
+  .slider__input::-webkit-slider-thumb { transition: none !important; }
+  .slider__input::-moz-range-thumb { transition: none !important; }
+  .slider__input::-webkit-slider-thumb:hover { transform: none !important; }
+  .slider__input::-moz-range-thumb:hover { transform: none !important; }
 }

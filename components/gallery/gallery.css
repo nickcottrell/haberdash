@@ -1,0 +1,248 @@
+/*
+ * Gallery
+ * In-content media layouts — the three shapes a set of images/video takes
+ * inside a card or message, before the lightbox (the dialog--gallery variant)
+ * ever opens. One shared element vocabulary (__track, __item, __thumb,
+ * __caption) rendered three ways by a layout modifier on the block:
+ *
+ *   .gallery--strip    — a horizontal snap-scroll row of thumbnails (3+)
+ *   .gallery--hero     — a single full-width cover image (1)
+ *   .gallery--compare  — a 2-up side-by-side grid (2)
+ *
+ * All colour comes from the semantic palette (--surface, --border,
+ * --border-light, --primary, --text-secondary) so it re-themes with Spectra and
+ * never pins a channel. Behaviour —
+ * which layout to render, opening the lightbox, flagging a broken image —
+ * belongs to the app.
+ *
+ * Structure:
+ *   .gallery[data-gallery-id]                 — block (<figure>); modifier picks the shape
+ *     .gallery__header                        — optional caption + action row
+ *       .gallery__title                       — the set's label (<figcaption>)
+ *     .gallery__track                         — the scroll row / grid / single slot
+ *       .gallery__item                        — one media cell (<button>); click → lightbox
+ *         .gallery__thumb                     — the <img>, object-fit: cover
+ *         .gallery__thumb--video              — placeholder fill for a video with no poster
+ *         .gallery__badge                     — play glyph overlaid on a video item
+ *         .gallery__caption                   — per-item label
+ *     .gallery__count                         — "N images" summary line
+ *
+ * Behaviour the app drives:
+ *   - picks the layout modifier from the item count (1 → hero, 2 → compare, 3+ → strip)
+ *   - adds .gallery__item--error to an item whose image failed to load
+ *   - opens the lightbox (dialog--gallery) on item click — this sheet owns none of that
+ */
+
+.gallery {
+  position: relative;
+  width: 100%;
+  margin-top: var(--space-md, 0.75rem);
+}
+
+/* ---- header: the set label on the left, app-supplied actions on the right ---- */
+.gallery__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm, 0.5rem);
+  margin-bottom: var(--space-xs, 0.25rem);
+}
+
+.gallery__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-sm, 0.8125rem);
+  color: var(--text-secondary, #888);
+  /* One line — long titles ellipsize rather than wrap the header. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- track: the shape layer. Strip = scroll row; hero/compare restyle it. ---- */
+.gallery__track {
+  display: flex;
+  gap: var(--space-xs, 0.25rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--space-xs, 0.25rem);
+}
+
+.gallery__track::-webkit-scrollbar {
+  height: var(--border-width-xl, 4px);
+}
+.gallery__track::-webkit-scrollbar-thumb {
+  background: var(--border, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-full, 9999px);
+}
+
+/* ---- item: one tappable media cell. A real <button>, so it is zeroed out. ---- */
+.gallery__item {
+  position: relative;
+  flex: 0 0 120px;
+  scroll-snap-align: start;
+  appearance: none;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--text, #fff);
+  background: var(--surface, rgba(255, 255, 255, 0.04));
+  border: var(--border-width-sm, 1px) solid var(--border-light, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 4px);
+  transition: border-color var(--transition-fast, 150ms),
+              transform var(--transition-fast, 150ms),
+              box-shadow var(--transition-fast, 150ms);
+}
+
+/* Hover lift — a hairline accent border, a nudge up, a soft shadow. */
+.gallery__item:hover {
+  border-color: var(--primary, rgba(255, 255, 255, 0.25));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
+}
+.gallery__item:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--primary, #6b8afd);
+  outline-offset: var(--border-width-md, 2px);
+}
+
+.gallery__thumb {
+  display: block;
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+}
+
+/* A video with no poster: a flat dark fill behind the play badge. */
+.gallery__thumb--video {
+  background: var(--surface, #1a1a1a);
+}
+
+/* ---- error: the image 404'd. Hide the broken thumb, show a labelled void. ---- */
+.gallery__item--error .gallery__thumb {
+  display: none;
+}
+.gallery__item--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  background: var(--surface, rgba(255, 255, 255, 0.02));
+}
+.gallery__item--error::before {
+  content: "Image not found";
+  padding: var(--space-xs, 0.25rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+  text-align: center;
+}
+
+/* ---- play badge: a disc + CSS triangle, centred over a video thumb. ---- */
+.gallery__badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -60%);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--gallery-badge-bg, rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.gallery__badge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 55%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent currentColor;
+  color: var(--gallery-badge-fg, #fff);
+}
+
+/* ---- per-item caption: a quiet one-liner under the thumb. ---- */
+.gallery__caption {
+  display: block;
+  padding: var(--space-2xs, 0.125rem) var(--space-xs, 0.25rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- count: the summary line under the whole set. ---- */
+.gallery__count {
+  margin: var(--space-xs, 0.25rem) 0 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--text-secondary, #888);
+}
+
+/* ============================================================
+   HERO — a single cover image, full width. The track stops
+   being a scroll row and the one item fills it.
+   ============================================================ */
+.gallery--hero .gallery__track {
+  display: block;
+}
+.gallery--hero .gallery__item {
+  flex: none;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md, 8px);
+}
+.gallery--hero .gallery__thumb {
+  height: 280px;
+}
+/* Hero/compare are the hero itself — per-item captions and the count line
+   would just be noise, so they drop out. */
+.gallery--hero .gallery__caption,
+.gallery--hero .gallery__count {
+  display: none;
+}
+
+/* ============================================================
+   COMPARE — two images, side by side. The track becomes a
+   fixed 2-column grid; items fill their column.
+   ============================================================ */
+.gallery--compare .gallery__track {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm, 0.5rem);
+  overflow: visible;
+}
+.gallery--compare .gallery__item {
+  flex: none;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md, 8px);
+}
+.gallery--compare .gallery__thumb {
+  height: 200px;
+}
+.gallery--compare .gallery__caption,
+.gallery--compare .gallery__count {
+  display: none;
+}
+
+/* On a narrow screen the two-up stacks rather than squeezing to slivers. */
+@media (max-width: 640px) {
+  .gallery--compare .gallery__track {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Reduced motion: drop the hover lift's travel; keep the colour cue. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .gallery__item {
+    transition: border-color var(--transition-fast, 150ms);
+  }
+  .gallery__item:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
