@@ -1,0 +1,65 @@
+/*
+ * Stopwatch Component -- counts up, start / stop / lap. The timer's mirror.
+ *
+ * Interop bar: pure CSS, design-token themed with standalone fallbacks; any token system re-skins it.
+ * No framework, no network, no storage. A tool, not a buddy.
+ */
+
+.stopwatch {
+  --sw-bg:     var(--surface, hsl(0, 0%, 98%));
+  --sw-fg:     var(--text, hsl(0, 0%, 10%));
+  --sw-muted:  var(--text-muted, hsl(0, 0%, 45%));
+  --sw-accent: var(--info, hsl(211, 100%, 45%));
+  --sw-edge:   var(--border, hsl(0, 0%, 85%));
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md, 0.75rem);
+  min-width: 13ch;
+  padding: var(--space-lg, 1.25rem) var(--space-xl, 1.5rem);
+  background: var(--sw-bg);
+  color: var(--sw-fg);
+  border: var(--border-width-sm, 1px) solid var(--sw-edge);
+  border-radius: var(--radius-lg, 14px);
+  font-family: var(--font-family-base, system-ui, sans-serif);
+}
+
+.stopwatch__clock {
+  font-family: var(--font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: var(--font-size-3xl, 2.25rem);
+  font-weight: var(--font-weight-bold, 700);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight, 1.1);
+}
+
+.stopwatch__controls { display: inline-flex; gap: var(--space-sm, 0.5rem); }
+
+.stopwatch__btn {
+  padding: var(--space-xs, 0.4rem) var(--space-md, 0.9rem);
+  background: var(--surface-raised, hsl(0, 0%, 100%));
+  color: var(--sw-fg);
+  border: var(--border-width-sm, 1px) solid var(--sw-edge);
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--font-size-sm, 0.875rem);
+  cursor: pointer;
+  transition: opacity var(--transition-base, 160ms ease);
+}
+.stopwatch__btn:hover  { opacity: var(--opacity-hover, 0.85); }
+.stopwatch__btn:active { transform: translateY(1px); }
+.stopwatch__btn--primary { background: var(--sw-accent); color: var(--color-white, #fff); border-color: transparent; }
+
+.stopwatch[data-state="running"] .stopwatch__clock { color: var(--sw-accent); }
+
+.stopwatch__laps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 6rem;
+  overflow-y: auto;
+  font-family: var(--font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--sw-muted);
+  text-align: center;
+}
+.stopwatch__laps:empty { display: none; }

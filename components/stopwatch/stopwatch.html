@@ -1,0 +1,14 @@
+<div class="demo-section">
+  <h3>Stopwatch</h3>
+  <div class="stopwatch" data-state="idle" role="group" aria-label="stopwatch">
+    <time class="stopwatch__clock" aria-live="off">0:00.00</time>
+    <div class="stopwatch__controls">
+      <button class="stopwatch__btn stopwatch__btn--primary" data-action="start-stop">Start / Stop</button>
+      <button class="stopwatch__btn" data-action="lap">Lap</button>
+      <button class="stopwatch__btn" data-action="reset">Reset</button>
+    </div>
+    <ol class="stopwatch__laps" aria-label="laps"></ol>
+  </div>
+  <p class="demo-note">Counts up. Resume from a stopwatch Op token with <code>data-started-at</code>.
+  No network, no storage.</p>
+</div>

@@ -1,0 +1,67 @@
+/*
+ * Calculator Component -- a clean four-function calculator.
+ *
+ * Interop bar: pure CSS, themed through design tokens with standalone fallbacks; any CSS token
+ * system re-skins it with zero overrides. No framework, no runtime beyond one small script.
+ * Integrity: the script does arithmetic with its own tiny parser -- never eval(). A tool, not a buddy.
+ */
+
+.calc {
+  --calc-bg:      var(--surface, hsl(0, 0%, 98%));
+  --calc-fg:      var(--text, hsl(0, 0%, 10%));
+  --calc-key:     var(--surface-raised, hsl(0, 0%, 100%));
+  --calc-key-fg:  var(--text, hsl(0, 0%, 10%));
+  --calc-accent:  var(--info, hsl(211, 100%, 45%));
+  --calc-edge:    var(--border, hsl(0, 0%, 85%));
+
+  display: inline-grid;
+  gap: var(--space-sm, 0.5rem);
+  width: 16rem;
+  padding: var(--space-lg, 1.25rem);
+  background: var(--calc-bg);
+  border: var(--border-width-sm, 1px) solid var(--calc-edge);
+  border-radius: var(--radius-lg, 14px);
+  font-family: var(--font-family-base, system-ui, sans-serif);
+}
+
+.calc__display {
+  grid-column: 1 / -1;
+  min-height: 2.5rem;
+  padding: var(--space-sm, 0.5rem) var(--space-md, 0.75rem);
+  background: var(--calc-key);
+  border: var(--border-width-sm, 1px) solid var(--calc-edge);
+  border-radius: var(--radius-md, 8px);
+  font-family: var(--font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: var(--font-size-xl, 1.5rem);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-x: auto;
+  color: var(--calc-fg);
+}
+
+.calc__keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xs, 0.4rem);
+}
+
+.calc__key {
+  padding: var(--space-md, 0.9rem) 0;
+  background: var(--calc-key);
+  color: var(--calc-key-fg);
+  border: var(--border-width-sm, 1px) solid var(--calc-edge);
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--font-size-lg, 1.125rem);
+  cursor: pointer;
+  transition: opacity var(--transition-base, 160ms ease);
+}
+
+.calc__key:hover  { opacity: var(--opacity-hover, 0.85); }
+.calc__key:active { transform: translateY(1px); }
+.calc__key--op    { color: var(--calc-accent); font-weight: var(--font-weight-bold, 700); }
+.calc__key--equals {
+  grid-column: span 2;
+  background: var(--calc-accent);
+  color: var(--color-white, #fff);
+  border-color: transparent;
+}

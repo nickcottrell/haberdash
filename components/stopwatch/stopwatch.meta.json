@@ -1,0 +1,8 @@
+{
+  "name": "Stopwatch",
+  "description": "Counts up; start/stop/lap/reset. The timer's mirror. No network, no storage.",
+  "category": "Utilities",
+  "states": ["idle", "running", "paused"],
+  "consumes": "optionally a stopwatch Op token { started_at } via data-started-at",
+  "interop": "pure CSS + semantic markup + one progressive-enhancement script; token-themed with standalone fallbacks"
+}

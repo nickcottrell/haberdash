@@ -1,0 +1,6 @@
+{
+  "name": "Calculator",
+  "description": "A clean four-function calculator. Evaluates arithmetic with a tiny parser -- never eval(). No network, no account.",
+  "category": "Utilities",
+  "interop": "pure CSS + semantic markup + one progressive-enhancement script; themed via design tokens with standalone fallbacks"
+}
